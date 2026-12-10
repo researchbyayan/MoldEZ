@@ -1,0 +1,28 @@
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const invoke = (ch, arg) => ipcRenderer.invoke('moldez:' + ch, arg);
+contextBridge.exposeInMainWorld('moldez', {
+  boot: (p, text) => ipcRenderer.invoke('moldez:boot', { p, text }),
+  info: () => invoke('info'),
+  warm: () => invoke('warm'),
+  pick: kind => invoke('pick', kind),
+  expand: paths => invoke('expand', paths),
+  pathOf: file => webUtils.getPathForFile(file),
+  addFrame: a => invoke('add-frame', a),
+  addCapture: a => invoke('add-capture', a),
+  videoFrames: a => invoke('video-frames', a),
+  analyze: a => invoke('analyze', a),
+  clean: a => invoke('clean', a),
+  track: a => invoke('track', a),
+  saveEdits: a => invoke('save-edits', a),
+  fileUrl: a => invoke('file-url', a),
+  removeFrame: a => invoke('remove-frame', a),
+  saveSeries: a => invoke('save-series', a),
+  listSeries: () => invoke('list-series'),
+  loadSeries: a => invoke('load-series', a),
+  deleteSeries: a => invoke('delete-series', a),
+  duplicateSeries: a => invoke('duplicate-series', a),
+  saveFile: a => invoke('save-file', a),
+  reveal: p => invoke('reveal', p),
+  cameraAccess: () => invoke('camera-access'),
+  keepAwake: on => invoke('keep-awake', on),
+});

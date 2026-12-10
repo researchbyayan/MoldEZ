@@ -1,0 +1,41 @@
+node_modules/
+electron/node_modules/
+tapir-helper/.venv/
+tapir-helper/__pycache__/
+dist-electron/
+test-results/
+playwright-report/
+.DS_Store
+
+
+training/larva-mask/output/
+training/larva-mask/__pycache__/
+
+__pycache__/
+*.pyc
+*.pyo
+
+# Large model checkpoint (124 MB, over GitHub limit). Download: https://huggingface.co/google/tapnet/blob/main/tapir_checkpoint_panning.pt
+tapir-helper/tapir_checkpoint_panning.pt
+node_modules
+electron/node_modules
+undefined
+.cache/
+electron/bin-win/
+
+# Larva detector runtime and weights (127 MB, over GitHub limit; from Roboflow project wormez-larva-detection, model rfdetr-small-t1)
+tapir-helper/.venv-larva/
+tapir-helper/.venv-models/
+electron/bin/wormez-post
+electron/bin-win/wormez-post.exe
+tapir-helper/models/larva-rfdetr-small.pt
+tapir-helper/.venv
+native/*/target/
+.fast/
+tapir-helper/bin/
+
+# Built-in AI models and ONNX Runtime (fetched by scripts/fetch-models.cjs, too big for git)
+electron/models/
+electron/ort-mac/
+electron/ort-win/
+model-sources/

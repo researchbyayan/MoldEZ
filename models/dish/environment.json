@@ -1,0 +1,13 @@
+{
+  "BATCH_SIZE": 8,
+  "PROJECT": "roboflow-platform",
+  "TRAINING_TIME": "2678400",
+  "DATASET_LINK": "(removed)",
+  "UID": "ugdKRh9R5tP4ldqdOeo0RuLpiYn2",
+  "DATASET_OWNER": "73nsDoEpPGQiCwUgsgGHCPbb9dw2",
+  "DATASET_ID": "vfoyFekGmvdi7bzEDQXb",
+  "DATASET_VERSION_ID": "4",
+  "ENDPOINT": "vfoyFekGmvdi7bzEDQXb/4",
+  "PREPROCESSING": "{\"auto-orient\":{\"enabled\":true},\"grayscale\":{\"enabled\":true},\"resize\":{\"enabled\":true,\"format\":\"Stretch to\",\"width\":\"416\",\"height\":\"416\"},\"filter-null\":{\"enabled\":true,\"percent\":100}}",
+  "RESOLUTION": "416"
+}

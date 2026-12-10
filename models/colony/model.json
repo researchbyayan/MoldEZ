@@ -1,0 +1,22 @@
+{
+ "name": "MoldEZ_Segmentation",
+ "type": "semantic-segmentation",
+ "icon": "73nsDoEpPGQiCwUgsgGHCPbb9dw2/hb8KcjQwSvk4xebZEh8K",
+ "iconHasAnnotation": true,
+ "annotation": "Colonies",
+ "colors": {
+  " background": "#C7FC00",
+  " 0": "#8622FF",
+  " 4": "#FE0056",
+  " Colonies": "#00FFCE",
+  " Dish": "#FF8000"
+ },
+ "modelType": "deeplabv3plus",
+ "classes": [
+  " background",
+  " 0",
+  " 4",
+  " Colonies",
+  " Dish"
+ ]
+}

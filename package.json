@@ -1,0 +1,30 @@
+{
+  "name": "moldez",
+  "version": "5.0.0",
+  "private": true,
+  "description": "MoldEZ: offline fungal colony analysis for time-lapse dish photos and live camera capture",
+  "scripts": {
+    "build:core": "cd native/moldez-core && cargo test --release --quiet && cargo build --release",
+    "fetch:runtime": "node scripts/fetch-runtime.cjs",
+    "check:ui": "tsc --noEmit",
+    "build:ui": "vite build",
+    "build": "npm run build:core && npm run check:ui && npm run build:ui",
+    "start": "npm run build:ui && cd electron && npm start",
+    "test": "cd native/moldez-core && cargo test --release --quiet && cd ../.. && node tests/pipeline.test.cjs"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^5.15.4",
+    "glisse": "^0.5.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "vitrio": "^0.1.2"
+  },
+  "devDependencies": {
+    "@fontsource-variable/lexend": "^5.3.0",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "@vitejs/plugin-react": "5.0.4",
+    "typescript": "5.9.2",
+    "vite": "7.1.7"
+  }
+}

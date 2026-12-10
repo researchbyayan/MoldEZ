@@ -1,0 +1,109 @@
+{
+  "name": "moldez",
+  "version": "5.0.0",
+  "description": "Offline fungal colony analysis",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "node ../scripts/fetch-runtime.cjs && electron-builder --mac dir",
+    "dist:mac": "node ../scripts/fetch-runtime.cjs && electron-builder --mac dmg",
+    "dist:win": "node ../scripts/fetch-runtime.cjs --platform win32 && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "edu.truman.moldez",
+    "productName": "MoldEZ",
+    "asar": true,
+    "directories": {
+      "output": "../dist-electron"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "icon-1024.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../MoldEZ.html",
+        "to": "app/MoldEZ.html"
+      },
+      {
+        "from": "../lib",
+        "to": "app/lib"
+      },
+      {
+        "from": "../dist-ui",
+        "to": "app/dist-ui"
+      },
+      {
+        "from": "../models",
+        "to": "models",
+        "filter": [
+          "*/weights.onnx",
+          "*/model.json"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "icon-1024.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "bin",
+          "to": "bin"
+        },
+        {
+          "from": "ort-mac",
+          "to": "ort",
+          "filter": [
+            "*.dylib"
+          ]
+        }
+      ]
+    },
+    "artifactName": "MoldEZ-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon-1024.png",
+      "extraResources": [
+        {
+          "from": "bin-win",
+          "to": "bin"
+        },
+        {
+          "from": "ort-win",
+          "to": "ort",
+          "filter": [
+            "*.dll"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
