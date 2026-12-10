@@ -1,4 +1,4 @@
-/* MoldEZ content inside the WormEZ workspace (wormez.css). Maps the older MoldEZ tokens onto WormEZ's. */
+/* MoldEZ content inside the WormEZ workspace (shell.css). Maps the older MoldEZ tokens onto WormEZ's. */
 :root { --surface: var(--panel); --surface-2: color-mix(in srgb, var(--ink) 4%, var(--panel)); --sunken: color-mix(in srgb, var(--ink) 6%, var(--panel));
   --muted: var(--ink-faint); --accent-ink: #fff; --danger: #c92a2a; --brand-pink: #e8005a; --brand-green: #19c37d;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 22px rgba(20,30,25,.06); --r: 14px; --r-sm: 9px; --gap: 14px;

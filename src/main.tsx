@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import './wormez.css';
+import './shell.css';
 import './moldez.css';
 import { App } from './App';
 
