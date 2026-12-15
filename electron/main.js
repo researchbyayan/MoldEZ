@@ -78,7 +78,7 @@ async function listImages(folder) {
 let splash = null, mainWin = null;
 /** Frameless, fully transparent splash: only the artwork's alpha shape, with the initializing bar under it. */
 function createSplash() {
-  splash = new BrowserWindow({ width: 480, height: 510, frame: false, transparent: true, resizable: false, movable: true, hasShadow: false,
+  splash = new BrowserWindow({ width: 640, height: 680, frame: false, transparent: true, resizable: false, movable: true, hasShadow: false,
     alwaysOnTop: true, skipTaskbar: true, show: false, center: true, backgroundColor: '#00000000', webPreferences: { sandbox: true, contextIsolation: true } });
   splash.loadFile(path.join(__dirname, 'splash.html'));
   splash.once('ready-to-show', () => splash && splash.show());

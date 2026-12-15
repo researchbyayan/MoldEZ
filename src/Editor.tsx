@@ -44,6 +44,11 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
   const [spacePan, setSpacePan] = useState(false);
   const undo = useRef<ImageData[]>([]), redo = useRef<ImageData[]>([]);
   const drag = useRef<{ kind: 'pan' | 'paint' | 'dish-move' | 'dish-size'; sx: number; sy: number; v: typeof view; last?: { x: number; y: number } } | null>(null);
+  // Fresh brush strokes show in blue/red only until the mask is rebuilt; then they read as ordinary mask.
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => { setFresh(false); }, [frame.rev]);
+  // Edits cleared elsewhere (or restored): empty the local layer so old strokes are not saved back.
+  useEffect(() => { if (!frame.edited) { edits.current.getContext('2d')!.clearRect(0, 0, N, N); setEditRev(r => r + 1); } }, [frame.edited]);
   const [dishDraft, setDishDraft] = useState<{ x: number; y: number; r: number } | null>(null);
 
   // Load images for this frame / revision.
@@ -51,11 +56,12 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
     let alive = true;
     const u = (name: string) => bridge().fileUrl({ series, frame: frame.id, name }).then(x => `${x}?v=${frame.rev}-${Date.now() % 1e6}`);
     (async () => {
-      try { const c = await loadImage(await u('crop.jpg')); if (alive) setCrop(c); } catch { if (alive) setCrop(null); }
-      try { const o = await loadImage(await u('overlay.png')); if (alive) setOverlay(tinted(o, MASK_RGB)); } catch { if (alive) setOverlay(null); }
+      // Nothing exists on disk until the first analysis writes it.
+      if (frame.dish) { try { const c = await loadImage(await u('crop.jpg')); if (alive) setCrop(c); } catch { if (alive) setCrop(null); } } else setCrop(null);
+      if (frame.result) { try { const o = await loadImage(await u('overlay.png')); if (alive) setOverlay(tinted(o, MASK_RGB)); } catch { if (alive) setOverlay(null); } } else setOverlay(null);
     })();
     return () => { alive = false; };
-  }, [series, frame.id, frame.rev]);
+  }, [series, frame.id, frame.rev, !!frame.dish, !!frame.result]);
 
   // Edits layer: reload only when switching frames.
   useEffect(() => {
@@ -81,6 +87,13 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
   const fit = useCallback(() => { const s = Math.min(size.w, size.h) / N * 0.96; setView({ s, x: (size.w - N * s) / 2, y: (size.h - N * s) / 2 }); }, [size.w, size.h]);
   useEffect(fit, [fit, frame.id]);
 
+  // Keep the image in the frame: never smaller than fit, centred when it fits, edges pinned when zoomed in.
+  useEffect(() => {
+    const fitS = Math.min(size.w, size.h) / N * 0.96, sc = Math.max(view.s, fitS), W = N * sc;
+    const pin = (p: number, frame: number) => W <= frame ? (frame - W) / 2 : Math.min(0, Math.max(frame - W, p));
+    const nx = pin(view.x, size.w), ny = pin(view.y, size.h);
+    if (sc !== view.s || Math.abs(nx - view.x) > 0.5 || Math.abs(ny - view.y) > 0.5) setView({ s: sc, x: nx, y: ny });
+  }, [view, size.w, size.h]);
   const dish = dishDraft ?? frame.dish?.dish_crop ?? null;
 
   // Edit preview (add = blue, erase = red), rebuilt only when the edits change.
@@ -108,7 +121,7 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
     x.imageSmoothingQuality = 'high';
     if (crop) x.drawImage(crop, 0, 0, N, N); else { x.fillStyle = '#222'; x.fillRect(0, 0, N, N); }
     if (showMask && overlay) { x.globalAlpha = opacity; x.drawImage(overlay, 0, 0); x.globalAlpha = 1; }
-    if (showMask) x.drawImage(editPreview, 0, 0);
+    if (showMask && fresh) x.drawImage(editPreview, 0, 0);
     if (dish && (showDish || tool === 'dish')) {
       x.setLineDash(tool === 'dish' ? [10 / view.s, 7 / view.s] : []); x.lineWidth = 2.4 / view.s;
       x.strokeStyle = tool === 'dish' ? 'rgba(255,214,10,.95)' : 'rgba(25,195,125,.95)';
@@ -153,7 +166,7 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
     x.imageSmoothingEnabled = false;
     x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
     x.restore();
-    setEditRev(r => r + 1);
+    setEditRev(r => r + 1); setFresh(true);
   };
   const commitEdits = async () => {
     const e = edits.current, d = e.getContext('2d')!.getImageData(0, 0, N, N).data;
@@ -173,6 +186,11 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
     setEditRev(r => r + 1); commitEdits(); syncUndo();
   };
 
+  /** Restore Auto: drop every brush edit on this image in one step (undoable). */
+  const restoreAll = () => {
+    const x = edits.current.getContext('2d')!;
+    pushUndo(); x.clearRect(0, 0, N, N); setEditRev(r => r + 1); commitEdits(); setUI({ tool: 'pan' });
+  };
   const onDown = (ev: React.PointerEvent) => {
     (ev.target as Element).setPointerCapture(ev.pointerId);
     const p = toCrop(ev);
@@ -217,7 +235,9 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
       setDishDraft(null);
     }
   };
+  // The wheel scrolls the page; only a trackpad pinch (ctrlKey) zooms. Use + / − or the zoom slider otherwise.
   const onWheel = (ev: React.WheelEvent) => {
+    if (!ev.ctrlKey) return;
     const r = canvas.current!.getBoundingClientRect();
     const mx = ev.clientX - r.left, my = ev.clientY - r.top;
     const f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0018));
@@ -234,7 +254,7 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
       if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(e.shiftKey ? 'redo' : 'undo'); return; }
       if (mod) return;
       const k = e.key.toLowerCase();
-      if (k === 'b') setTool('add'); else if (k === 'e') setTool('erase'); else if (k === 'r') setTool('restore');
+      if (k === 'b') setTool('add'); else if (k === 'e') setTool('erase'); else if (k === 'r') restoreAll();
       else if (k === 'h' || k === 'v' || k === 'escape') setTool('pan'); else if (k === 'd') setTool('dish'); else if (k === 'f') fit();
       else if (k === 'm') setShowMask(v => !v);
       else if (e.key === '[') setBrush(b => Math.max(2, Math.round(b / 1.25)));
@@ -251,12 +271,13 @@ export function Editor({ series, frame }: { series: string; frame: Frame }) {
   }, [view, size, fitScale]);
   useEffect(() => {
     const zoomAt = (s: number) => { const c = { x: size.w / 2, y: size.h / 2 }; setView(v => ({ s, x: c.x - (c.x - v.x) * s / v.s, y: c.y - (c.y - v.y) * s / v.s })); };
+    editorCmd.restoreAuto = restoreAll;
     editorCmd.undo = () => doUndo('undo'); editorCmd.redo = () => doUndo('redo'); editorCmd.fit = fit;
     editorCmd.zoomTo = z => zoomAt(Math.min(16, Math.max(0.15, z * fitScale)));
     editorCmd.zoomBy = f => setView(v => { const s = Math.min(16, Math.max(0.15, v.s * f)); const c = { x: size.w / 2, y: size.h / 2 }; return { s, x: c.x - (c.x - v.x) * s / v.s, y: c.y - (c.y - v.y) * s / v.s }; });
     editorCmd.panTo = (cx, cy) => setView(v => ({ ...v, x: size.w / 2 - cx * v.s, y: size.h / 2 - cy * v.s }));
   });
-  useEffect(() => () => { editorCmd.undo = editorCmd.redo = editorCmd.fit = editorCmd.zoomTo = editorCmd.zoomBy = editorCmd.panTo = undefined; setUI({ visible: null }); }, []);
+  useEffect(() => () => { editorCmd.restoreAuto = editorCmd.undo = editorCmd.redo = editorCmd.fit = editorCmd.zoomTo = editorCmd.zoomBy = editorCmd.panTo = undefined; setUI({ visible: null }); }, []);
 
   const busy = frame.status !== 'ready' && frame.status !== 'error';
   const cur = spacePan || tool === 'pan' ? (drag.current?.kind === 'pan' ? 'grabbing' : 'grab') : tool === 'dish' ? 'move' : 'none';

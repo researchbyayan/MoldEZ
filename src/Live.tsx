@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { bridge } from './api';
 import { I } from './icons';
 import { addFrameRecord, getState, setError, subscribeStore, timeline, useStore } from './store';
-import { fmtHours } from './format';
+import { AU, fmtHours, fromA, nA } from './format';
 
 type Alert = { on: boolean; amount: number; unit: 'mm2' | 'pct'; stop: boolean };
 type Session = {
@@ -27,9 +27,10 @@ subscribeStore(() => {
   if (!session?.running || session.alerted || !session.alert.on) return;
   const g = areaGrowth(); if (!g) return;
   const v = session.alert.unit === 'mm2' ? g.mm2 : g.pct;
-  if (v === null || v < session.alert.amount) return;
+  const limit = session.alert.unit === 'mm2' ? fromA(session.alert.amount) : session.alert.amount;
+  if (v === null || v < limit) return;
   session.alerted = true;
-  const msg = `Colony area has grown by ${session.alert.unit === 'mm2' ? g.mm2.toFixed(1) + ' mm²' : g.pct!.toFixed(1) + '%'}, past your ${session.alert.amount}${session.alert.unit === 'mm2' ? ' mm²' : '%'} alert.`;
+  const msg = `Colony area has grown by ${session.alert.unit === 'mm2' ? nA(g.mm2) + ' ' + AU() : g.pct!.toFixed(1) + '%'}, past your ${session.alert.amount}${session.alert.unit === 'mm2' ? ' ' + AU() : '%'} alert.`;
   try { new Notification('MoldEZ growth alert', { body: msg }); } catch { /* notifications unavailable */ }
   setError(msg);
   if (session.alert.stop) stop(); else emit();
@@ -166,10 +167,10 @@ export function Live() {
           <div className="row">
             <div className="unit"><input type="number" min={0} step="any" value={alert.amount} disabled={running || !alert.on} onChange={e => setAlert(a => ({ ...a, amount: Math.max(0, +e.target.value) }))} /></div>
             <select value={alert.unit} disabled={running || !alert.on} onChange={e => setAlert(a => ({ ...a, unit: e.target.value as Alert['unit'] }))}>
-              <option value="mm2">mm²</option><option value="pct">% of start</option></select>
+              <option value="mm2">{AU()}</option><option value="pct">% of start</option></select>
           </div>
           <label className="check"><input type="checkbox" checked={alert.stop} disabled={running || !alert.on} onChange={e => setAlert(a => ({ ...a, stop: e.target.checked }))} />Stop the session when it does</label>
-          {growth && <p className="muted small">Growth so far: {growth.mm2 >= 0 ? '+' : ''}{growth.mm2.toFixed(1)} mm²{growth.pct !== null ? ` (${growth.pct >= 0 ? '+' : ''}${growth.pct.toFixed(1)}%)` : ''}{running && s?.alerted ? ' · alert sent' : ''}</p>}
+          {growth && <p className="muted small">Growth so far: {growth.mm2 >= 0 ? '+' : ''}{nA(growth.mm2)} {AU()}{growth.pct !== null ? ` (${growth.pct >= 0 ? '+' : ''}${growth.pct.toFixed(1)}%)` : ''}{running && s?.alerted ? ' · alert sent' : ''}</p>}
           <div className="row">
             {running
               ? <button className="danger" onClick={() => stop()}><I.stop size={16} />Stop Session</button>

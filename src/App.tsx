@@ -1,3 +1,4 @@
+import { setUnit, useUnit } from './format';
 import { useEffect, useRef, useState } from 'react';
 import LiquidGlass from 'vitrio';
 import { bridge } from './api';
@@ -54,9 +55,10 @@ export function App() {
   useEffect(() => { setError(''); }, [page]);
   const pickVideo = async () => { const p = await bridge().pick('video'); if (p[0]) setVideo(p[0]); };
   const view = !series || page === 'home' ? <Home /> : page === 'results' ? <div className="page"><Results /></div> : page === 'live' ? <div className="page"><Live /></div> : <ReviewStage />;
+  const unit = useUnit();
   return <>
     <WorkScrollbar /><WorkspaceGlass enabled={glass} />
-    <Shell onSettings={() => setSettings(true)} onVideo={pickVideo} panels={series && page === 'review' ? <ReviewPanels /> : undefined}>
+    <Shell key={unit} onSettings={() => setSettings(true)} onVideo={pickVideo} panels={series && page === 'review' ? <ReviewPanels /> : undefined}>
       {(error || bootError) && <div className="mz-alert" role="alert"><i className="fas fa-exclamation-circle" aria-hidden="true" /><span>{bootError || error}</span>
         {!bootError && <button type="button" className="btn ghost" onClick={() => setError('')}>Dismiss</button>}</div>}
       {view}
@@ -291,6 +293,7 @@ function VideoDialog({ path, series, close }: { path: string; series: string; cl
 }
 
 function Settings({ theme, setTheme, glass, setGlass, close }: { theme: Theme; setTheme: (t: Theme) => void; glass: boolean; setGlass: (v: boolean) => void; close: () => void }) {
+  const unit = useUnit();
   const [tab, setTab] = useState<'appearance' | 'about'>('appearance');
   const [ver, setVer] = useState('');
   const quick = useUI(u => u.quickTools), preview = useUI(u => u.previewBar);
@@ -306,6 +309,8 @@ function Settings({ theme, setTheme, glass, setGlass, close }: { theme: Theme; s
         <h3 className="settings-group-heading">Window and theme</h3>
         <div className="settings-row"><div><strong>Theme</strong><small>Choose the workspace colors.</small></div><div className="settings-options" role="group" aria-label="Appearance theme">{(['system', 'light', 'dark'] as const).map(c => <button key={c} type="button" aria-pressed={theme === c} onClick={() => setTheme(c)}>{c[0].toUpperCase() + c.slice(1)}</button>)}</div></div>
         <label className="settings-row settings-toggle"><span><strong>Glass surfaces</strong><small>Soft translucent controls around the image.</small></span><input type="checkbox" checked={glass} onChange={e => setGlass(e.target.checked)} /></label>
+        <h3 className="settings-group-heading">Measurements</h3>
+        <div className="settings-row"><div><strong>Units</strong><small>Lengths and areas are shown, typed and exported in this unit.</small></div><div className="settings-options" role="group" aria-label="Measurement units">{(['mm', 'cm'] as const).map(u => <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}>{u === 'mm' ? 'mm · mm²' : 'cm · cm²'}</button>)}</div></div>
         <h3 className="settings-group-heading">Workspace</h3>
         <label className="settings-row settings-toggle"><span><strong>Quick Tools bar</strong><small>Shortcuts and the message box on the left of the image.</small></span><input type="checkbox" checked={quick} onChange={e => setUI({ quickTools: e.target.checked })} /></label>
         <label className="settings-row settings-toggle"><span><strong>Preview bar</strong><small>Workflow and the dish overview on the right of the image.</small></span><input type="checkbox" checked={preview} onChange={e => setUI({ previewBar: e.target.checked })} /></label>

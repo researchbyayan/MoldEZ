@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoldEZ: fungal colony analysis, offline</title>
+  <meta name="description" content="MoldEZ finds the dish, outlines every fungal colony, measures it and tracks growth across photos. Runs fully offline on macOS and Windows.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="MoldEZ 4.5">
+  <meta property="og:description" content="Fungal colony analysis for Petri dish photos. Offline, on your own computer.">
+  <meta property="og:image" content="img/02-review.jpg">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="MoldEZ home"><span class="wm">Mold<b>EZ</b></span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#tour">Tour</a>
+    <a href="#download">Download</a>
+    <a href="#faq">FAQ</a>
+    <a class="gh" href="https://github.com/researchbyayan/MoldEZ" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <a class="btn btn-sm" href="#download">Download</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="pill"><span class="dot"></span>Version 4.5 · macOS and Windows</span>
+      <h1>Measure fungal growth<br>in <span class="grad">seconds</span>, not hours.</h1>
+      <p class="lede">MoldEZ finds the Petri dish, outlines every colony, measures it in real units and follows it from photo to photo. Everything runs on your computer. No account, no upload, no internet needed.</p>
+      <div class="cta-row">
+        <a class="btn" href="#download">Download free</a>
+        <a class="btn btn-ghost" href="#tour">Take the tour</a>
+      </div>
+      <ul class="hero-facts">
+        <li><strong>100%</strong> offline</li>
+        <li><strong>2</strong> on-device AI models</li>
+        <li><strong>PDF + CSV</strong> reports</li>
+      </ul>
+    </div>
+    <div class="hero-shot">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="img/02-review.jpg" alt="MoldEZ showing a Petri dish with its colony outlined in pink and the dish edge in green" width="1440" height="900">
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="head">
+      <p class="eyebrow">Features</p>
+      <h2>Everything between a plate photo and a finished report.</h2>
+    </div>
+    <div class="grid">
+      <article class="card"><span class="ic ic-pink">◎</span><h3>Automatic detection</h3><p>Two segmentation models find the dish edge and every colony. They run on your machine through ONNX Runtime, so photos never leave it.</p></article>
+      <article class="card"><span class="ic ic-green">⌀</span><h3>Real measurements</h3><p>Area, diameter, circularity and coverage for each colony, in mm or cm. Set your plate diameter once and every pixel becomes a millimetre.</p></article>
+      <article class="card"><span class="ic ic-pink">↗</span><h3>Growth over time</h3><p>Add a series of photos or a time-lapse video. Colonies are matched across images and growth rates are fitted for you.</p></article>
+      <article class="card"><span class="ic ic-green">✎</span><h3>Fix anything by hand</h3><p>Paint to add, erase to remove, drag the dish outline. Your edits stay on top when you change cleanup settings.</p></article>
+      <article class="card"><span class="ic ic-pink">◐</span><h3>Live tracking</h3><p>Point a camera at a dish and MoldEZ takes and analyses a photo on a schedule while you work on something else.</p></article>
+      <article class="card"><span class="ic ic-green">⇩</span><h3>Reports you can share</h3><p>Export a PDF report, a CSV of every measurement, or any chart as a PNG straight from its card.</p></article>
+    </div>
+  </section>
+
+  <section id="how" class="section tint">
+    <div class="head">
+      <p class="eyebrow">How it works</p>
+      <h2>Four steps. No scripts, no setup.</h2>
+    </div>
+    <ol class="steps">
+      <li><span>1</span><h3>Add photos</h3><p>Drop in dish photos, a folder, or a time-lapse video. Photo dates are read automatically.</p></li>
+      <li><span>2</span><h3>Detect</h3><p>The dish is fitted and cropped, then every colony is outlined and numbered.</p></li>
+      <li><span>3</span><h3>Review</h3><p>Check the outlines, tweak cleanup sliders, or paint a fix. Results update as you go.</p></li>
+      <li><span>4</span><h3>Export</h3><p>Charts, tables, PDF and CSV are ready the moment you are.</p></li>
+    </ol>
+  </section>
+
+  <section id="tour" class="section">
+    <div class="head">
+      <p class="eyebrow">Tour</p>
+      <h2>A closer look.</h2>
+      <p class="sub">Screenshots from MoldEZ 4.5 on macOS, using a real plate photo.</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-i="0">Home</button>
+      <button role="tab" aria-selected="false" data-i="1">Editing</button>
+      <button role="tab" aria-selected="false" data-i="2">Cleanup</button>
+      <button role="tab" aria-selected="false" data-i="3">Charts</button>
+      <button role="tab" aria-selected="false" data-i="4">Measurements</button>
+      <button role="tab" aria-selected="false" data-i="5">Export</button>
+    </div>
+    <figure class="tour">
+      <div class="window"><div class="window-bar"><i></i><i></i><i></i></div><img id="tour-img" src="img/01-home.jpg" alt="" width="1440" height="900"></div>
+      <figcaption id="tour-cap"></figcaption>
+    </figure>
+  </section>
+
+  <section class="section tint">
+    <div class="head">
+      <p class="eyebrow">Under the hood</p>
+      <h2>Fast, private and built to last.</h2>
+    </div>
+    <div class="split">
+      <div>
+        <p>MoldEZ 4.5 is a full rebuild of MoldEZ Mark IV. The interface is a desktop app built with Electron and React. Image work happens in a native engine written in Rust.</p>
+        <p>The dish and colony models are DeepLabV3+ networks trained on our own labelled plates and exported to ONNX, so they run quickly on any recent Mac or PC without a GPU or Python.</p>
+      </div>
+      <ul class="chips">
+        <li>Rust</li><li>ONNX Runtime</li><li>DeepLabV3+</li><li>Electron</li><li>React</li><li>TypeScript</li><li>Apple silicon native</li><li>Intel Mac</li><li>Windows 10 / 11</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <div class="head">
+      <p class="eyebrow">Download</p>
+      <h2>Get MoldEZ 4.5.0</h2>
+      <p class="sub">Free download. Pick the build for your computer.</p>
+    </div>
+    <div class="dl-grid">
+      <a class="dl" href="https://github.com/researchbyayan/MoldEZ/releases/download/v4.5.0/MoldEZ-4.5.0-mac-arm64.dmg">
+        <span class="os">macOS</span><strong>Apple silicon</strong><small>M1, M2, M3, M4 and later · .dmg</small><em>Download</em>
+      </a>
+      <a class="dl" href="https://github.com/researchbyayan/MoldEZ/releases/download/v4.5.0/MoldEZ-4.5.0-mac-x64.dmg">
+        <span class="os">macOS</span><strong>Intel</strong><small>Intel Macs, macOS 13 or later · .dmg</small><em>Download</em>
+      </a>
+      <a class="dl" href="https://github.com/researchbyayan/MoldEZ/releases/download/v4.5.0/MoldEZ-4.5.0-win-x64.exe">
+        <span class="os">Windows</span><strong>64-bit</strong><small>Windows 10 and 11 · installer</small><em>Download</em>
+      </a>
+    </div>
+    <p class="note">Not sure which Mac you have? Open the Apple menu, then About This Mac. If it says “Chip: Apple”, pick Apple silicon. On first launch macOS may ask you to confirm: right-click MoldEZ in Applications and choose Open. All builds and notes are on the <a href="https://github.com/researchbyayan/MoldEZ/releases" target="_blank" rel="noopener">releases page</a>.</p>
+  </section>
+
+  <section id="faq" class="section tint">
+    <div class="head"><p class="eyebrow">FAQ</p><h2>Common questions.</h2></div>
+    <div class="faq">
+      <details><summary>Do my photos leave my computer?</summary><p>No. Both AI models are bundled with the app and run locally. MoldEZ works with Wi-Fi turned off.</p></details>
+      <details><summary>What image formats can I use?</summary><p>JPEG, PNG, TIFF, WebP and BMP photos, plus common video files for time-lapse import.</p></details>
+      <details><summary>How accurate are the measurements?</summary><p>Sizes come from the plate diameter you enter (90 mm by default). Every outline can be checked and corrected by hand before you export.</p></details>
+      <details><summary>What changed from Mark IV?</summary><p>Mark IV needed an internet connection for detection. 4.5 runs fully offline, tracks each colony separately, fits growth rates, exports CSV as well as PDF, and starts much faster.</p></details>
+      <details><summary>How do I report a bug?</summary><p>Open an issue on <a href="https://github.com/researchbyayan/MoldEZ/issues" target="_blank" rel="noopener">GitHub</a>.</p></details>
+    </div>
+  </section>
+
+  <section id="credits" class="section">
+    <div class="head"><p class="eyebrow">Credits</p><h2>The people behind MoldEZ.</h2><p class="sub">Developed under the TruScholars Summer Undergraduate Research Program, Office of Student Research, Truman State University.</p></div>
+    <div class="people">
+      <div class="person"><strong>Mohammed Ayan Mahmood</strong><span>Primary Developer · Department of Chemistry</span></div>
+      <div class="person"><strong>Dr. Kafi R. Rahman</strong><span>Department of Computer and Data Sciences</span></div>
+      <div class="person"><strong>Dr. Hajeewaka C. Mendis</strong><span>Department of Agricultural and Biological Sciences</span></div>
+    </div>
+    <p class="contrib"><b>Model contributors:</b> M. Raahim, M. T. Ibn Alam, A. Bukhari, M. McGowin, H. Momeni, E. Thompson</p>
+  </section>
+
+  <section class="cta">
+    <div><h2>Ready to analyse your first plate?</h2><p>Install in under a minute. Works offline from the first launch.</p></div>
+    <a class="btn btn-light" href="#download">Download MoldEZ</a>
+  </section>
+</main>
+
+<footer>
+  <p class="wm">Mold<b>EZ</b></p>
+  <p>© 2026 Office of Student Research, Truman State University. All rights reserved.</p>
+  <p><a href="https://github.com/researchbyayan/MoldEZ" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/researchbyayan/MoldEZ/releases" target="_blank" rel="noopener">Releases</a> · <a href="https://github.com/researchbyayan/MoldEZ/blob/main/LICENSE" target="_blank" rel="noopener">License</a></p>
+</footer>
+
+<script>
+const T = [
+  ['01-home', 'Home: start a new session or reopen a recent one.'],
+  ['03-mask-tab', 'Editing: paint, erase or adjust the dish outline. The pink mask is the detected colony.'],
+  ['05-sliders', 'Cleanup: one fold-out with every slider, applied to the whole session.'],
+  ['06-visualization', 'Charts: area breakdown and area trend, each with its own download button.'],
+  ['07-measurements', 'Measurements: per-colony area, diameter and circularity, plus session totals.'],
+  ['10-export', 'Export: an images CSV, a colonies CSV, a PDF report or plain results text.']
+];
+const img = document.getElementById('tour-img'), cap = document.getElementById('tour-cap');
+const tabs = [...document.querySelectorAll('.tabs button')];
+function show(i) { img.src = 'img/' + T[i][0] + '.jpg'; img.alt = T[i][1]; cap.textContent = T[i][1]; tabs.forEach((b, j) => b.setAttribute('aria-selected', String(i === j))); }
+tabs.forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+T.forEach(t => { const p = new Image(); p.src = 'img/' + t[0] + '.jpg'; });
+show(0);
+</script>
+</body>
+</html>

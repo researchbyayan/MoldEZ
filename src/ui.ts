@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Tool = 'pan' | 'add' | 'erase' | 'restore' | 'dish';
 export type Page = 'home' | 'review' | 'results' | 'live';
-export type PanelTab = 'images' | 'cleanup' | 'measure' | 'compare';
+export type PanelTab = 'images' | 'cleanup' | 'measure' | 'compare' | 'charts';
 
 type UI = {
   page: Page; panel: PanelTab; tool: Tool; brush: number; showMask: boolean; showLabels: boolean; showDish: boolean; opacity: number;
@@ -19,7 +19,7 @@ type UI = {
 };
 const saved = (k: string, d: string) => localStorage.getItem('moldez.' + k) ?? d;
 let ui: UI = {
-  page: 'home', panel: 'cleanup', tool: 'pan', brush: +saved('brush', '22'), showMask: true, showLabels: true, showDish: true, opacity: 0.55,
+  page: 'home', panel: 'images', tool: 'pan', brush: +saved('brush', '22'), showMask: true, showLabels: true, showDish: true, opacity: 0.55,
   zoom: 1, visible: null, current: null, selected: null, status: '', picked: [],
   quickTools: saved('quickTools', 'on') === 'on', previewBar: saved('previewBar', 'on') === 'on', canUndo: false, canRedo: false, naming: false as false | Page,
 };
@@ -35,4 +35,4 @@ export const getUI = () => ui;
 export const useUI = <T,>(pick: (u: UI) => T) => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb); }, () => pick(ui));
 
 /** Commands the mounted editor registers, so ribbon buttons can reach it. */
-export const editorCmd: { undo?: () => void; redo?: () => void; fit?: () => void; zoomTo?: (z: number) => void; zoomBy?: (f: number) => void; panTo?: (x: number, y: number) => void } = {};
+export const editorCmd: { undo?: () => void; redo?: () => void; fit?: () => void; zoomTo?: (z: number) => void; zoomBy?: (f: number) => void; panTo?: (x: number, y: number) => void; restoreAuto?: () => void } = {};

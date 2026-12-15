@@ -1,13 +1,13 @@
 {
   "name": "moldez",
-  "version": "5.0.0",
+  "version": "4.5.0",
   "description": "Offline fungal colony analysis",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build:mac": "node ../scripts/fetch-runtime.cjs && electron-builder --mac dir",
-    "dist:mac": "node ../scripts/fetch-runtime.cjs && electron-builder --mac dmg",
-    "dist:win": "node ../scripts/fetch-runtime.cjs --platform win32 && electron-builder --win"
+    "dist:mac": "node ../scripts/fetch-runtime.cjs && electron-builder --mac dmg --arm64 --x64 --publish never",
+    "dist:win": "node ../scripts/fetch-runtime.cjs --platform win32 && electron-builder --win --x64 --publish never"
   },
   "devDependencies": {
     "electron": "31.7.7",
@@ -63,6 +63,17 @@
       "extraResources": [
         {
           "from": "bin",
+          "to": "bin",
+          "filter": [
+            "ffmpeg",
+            "ffprobe",
+            "*.md",
+            "*.txt",
+            "COPYING*"
+          ]
+        },
+        {
+          "from": "core-mac/${arch}",
           "to": "bin"
         },
         {
@@ -104,6 +115,9 @@
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "deleteAppDataOnUninstall": false
+    },
+    "dmg": {
+      "title": "MoldEZ ${version}"
     }
   }
 }

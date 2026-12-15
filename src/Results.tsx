@@ -2,13 +2,13 @@ import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { bridge, Series } from './api';
 import { I } from './icons';
 import { timeline, useStore, setError, setTiming } from './store';
-import { csv, fmtHours, slope } from './format';
+import { AU, csv, fmtHours, LU, nA, nL, slope, toA, toL } from './format';
 
 export const PALETTE = ['#2f7ed8', '#e8005a', '#14a36b', '#f08c00', '#7c4ddb', '#0aa3c2', '#d6336c', '#5c940d', '#c2410c', '#475569'];
 type Metric = 'coverage' | 'area' | 'count' | 'colony_area' | 'colony_radius';
-const METRICS: { key: Metric; label: string; unit: string }[] = [
-  { key: 'coverage', label: 'Coverage', unit: '%' }, { key: 'area', label: 'Total Area', unit: 'mm²' }, { key: 'count', label: 'Colony Count', unit: '' },
-  { key: 'colony_area', label: 'Area Per Colony', unit: 'mm²' }, { key: 'colony_radius', label: 'Radius Per Colony', unit: 'mm' },
+const METRICS: { key: Metric; label: string; unit: () => string }[] = [
+  { key: 'coverage', label: 'Coverage', unit: () => '%' }, { key: 'area', label: 'Total Area', unit: AU }, { key: 'count', label: 'Colony Count', unit: () => '' },
+  { key: 'colony_area', label: 'Area Per Colony', unit: AU }, { key: 'colony_radius', label: 'Radius Per Colony', unit: LU },
 ];
 
 export type TrackStat = { track: number; points: { h: number; area: number; radius: number }[]; first: number; last: number; areaRate: number | null; radialRate: number | null; final: number };
@@ -21,7 +21,8 @@ export function analyse(series: Series) {
       const t = frame.tracks?.[c.id] ?? c.id;
       if (!tracks.has(t)) tracks.set(t, { track: t, points: [], first: hours, last: hours, areaRate: null, radialRate: null, final: 0 });
       const s = tracks.get(t)!;
-      s.points.push({ h: hours, area: c.area_mm2, radius: c.eq_diameter_mm / 2 }); s.last = hours; s.final = c.area_mm2;
+      // Track stats are in display units (mm or cm, set in Settings).
+      s.points.push({ h: hours, area: toA(c.area_mm2), radius: toL(c.eq_diameter_mm / 2) }); s.last = hours; s.final = toA(c.area_mm2);
     }
   }
   for (const s of tracks.values()) {
@@ -34,12 +35,13 @@ export function analyse(series: Series) {
 
 export async function exportCsv(series: Series, kind: 'images' | 'colonies') {
   const { rows } = analyse(series);
+    const l = LU(), a = l + '2';
     const data = kind === 'images'
-      ? csv([['image', 'time', 'elapsed_h', 'coverage_pct', 'colony_count', 'total_area_mm2', 'dish_area_mm2', 'dish', 'edited'],
-        ...rows.map(r => [r.frame.name, new Date(r.frame.time).toISOString(), r.hours.toFixed(3), r.frame.result!.coverage_pct, r.frame.result!.colony_count, r.frame.result!.total_area_mm2, r.frame.result!.dish_area_mm2, r.frame.dish?.dish_source, r.frame.edited ? 'yes' : 'no'])])
-      : csv([['image', 'elapsed_h', 'colony', 'area_mm2', 'eq_diameter_mm', 'max_radius_mm', 'perimeter_mm', 'circularity', 'centroid_x_mm', 'centroid_y_mm', 'hand_edited_fraction', 'merged_with'],
-        ...rows.flatMap(r => r.frame.result!.colonies.map(c => [r.frame.name, r.hours.toFixed(3), r.frame.tracks?.[c.id] ?? c.id, c.area_mm2, c.eq_diameter_mm, c.max_radius_mm, c.perimeter_mm, c.circularity,
-          ((c.cx - (r.frame.dish?.dish_crop.x ?? 512)) * r.frame.result!.mm_per_px).toFixed(3), ((c.cy - (r.frame.dish?.dish_crop.y ?? 512)) * r.frame.result!.mm_per_px).toFixed(3), c.edited, (r.frame.merged?.[c.id] || []).join(' ')]))]);
+      ? csv([['image', 'time', 'elapsed_h', 'coverage_pct', 'colony_count', `total_area_${a}`, `dish_area_${a}`, 'dish', 'edited'],
+        ...rows.map(r => [r.frame.name, new Date(r.frame.time).toISOString(), r.hours.toFixed(3), r.frame.result!.coverage_pct, r.frame.result!.colony_count, +toA(r.frame.result!.total_area_mm2).toFixed(6), +toA(r.frame.result!.dish_area_mm2).toFixed(6), r.frame.dish?.dish_source, r.frame.edited ? 'yes' : 'no'])])
+      : csv([['image', 'elapsed_h', 'colony', `area_${a}`, `eq_diameter_${l}`, `max_radius_${l}`, `perimeter_${l}`, 'circularity', `centroid_x_${l}`, `centroid_y_${l}`, 'hand_edited_fraction', 'merged_with'],
+        ...rows.flatMap(r => r.frame.result!.colonies.map(c => [r.frame.name, r.hours.toFixed(3), r.frame.tracks?.[c.id] ?? c.id, +toA(c.area_mm2).toFixed(6), +toL(c.eq_diameter_mm).toFixed(5), +toL(c.max_radius_mm).toFixed(5), +toL(c.perimeter_mm).toFixed(5), c.circularity,
+          toL((c.cx - (r.frame.dish?.dish_crop.x ?? 512)) * r.frame.result!.mm_per_px).toFixed(4), toL((c.cy - (r.frame.dish?.dish_crop.y ?? 512)) * r.frame.result!.mm_per_px).toFixed(4), c.edited, (r.frame.merged?.[c.id] || []).join(' ')]))]);
     const p = await bridge().saveFile({ name: `${series.name} - ${kind}.csv`, data, filters: [{ name: 'CSV', extensions: ['csv'] }] });
     if (p) bridge().reveal(p);
 }
@@ -65,13 +67,13 @@ export function compareFrames(series: Series, ids?: string[]) {
 export async function exportText(series: Series) {
   const { rows, steps, span, total, rate } = compareFrames(series);
   const f = (n: number, d = 2) => n.toFixed(d);
-  let out = `MoldEZ results\nSession: ${series.name}\nExported: ${new Date().toLocaleString()}\nDish diameter: ${series.params.dish_mm} mm\n\n=== IMAGES ===\n\n`;
+  let out = `MoldEZ results\nSession: ${series.name}\nExported: ${new Date().toLocaleString()}\nDish diameter: ${nL(series.params.dish_mm)} ${LU()}\n\n=== IMAGES ===\n\n`;
   for (const r of rows) { const x = r.frame.result!;
-    out += `${r.frame.name}\n  Time: ${new Date(r.frame.time).toLocaleString()} (${fmtHours(r.hours)})\n  Coverage: ${f(x.coverage_pct)}%\n  Colonies: ${x.colony_count}\n  Colony area: ${f(x.total_area_mm2, 3)} mm²\n  Dish area: ${f(x.dish_area_mm2, 1)} mm²\n\n`; }
+    out += `${r.frame.name}\n  Time: ${new Date(r.frame.time).toLocaleString()} (${fmtHours(r.hours)})\n  Coverage: ${f(x.coverage_pct)}%\n  Colonies: ${x.colony_count}\n  Colony area: ${nA(x.total_area_mm2, 3)} ${AU()}\n  Dish area: ${nA(x.dish_area_mm2, 1)} ${AU()}\n\n`; }
   if (steps.length) {
     out += `=== GROWTH BETWEEN IMAGES ===\n\n`;
-    for (const s of steps) out += `From ${s.from} -> ${s.to}:\n  Time interval: ${f(s.hours)} hours\n  Area change: ${f(s.areaChange, 3)} mm²\n  Growth rate: ${s.rate === null ? '—' : f(s.rate, 4) + ' mm²/hour'}\n\n`;
-    out += `Overall: ${f(total, 3)} mm² over ${f(span)} hours${rate === null ? '' : ` (${f(rate, 4)} mm²/hour)`}\n`;
+    for (const s of steps) out += `From ${s.from} -> ${s.to}:\n  Time interval: ${f(s.hours)} hours\n  Area change: ${nA(s.areaChange, 3)} ${AU()}\n  Growth rate: ${s.rate === null ? '—' : nA(s.rate, 4) + ' ' + AU() + '/hour'}\n\n`;
+    out += `Overall: ${nA(total, 3)} ${AU()} over ${f(span)} hours${rate === null ? '' : ` (${nA(rate, 4)} ${AU()}/hour)`}\n`;
   }
   const p = await bridge().saveFile({ name: `${series.name} - results.txt`, data: out, filters: [{ name: 'Text', extensions: ['txt'] }] });
   if (p) bridge().reveal(p);
@@ -88,7 +90,7 @@ export function Results() {
   const lines = useMemo(() => {
     if (metric === 'colony_area' || metric === 'colony_radius')
       return shownTracks.map((t, i) => ({ name: `Colony ${t.track}`, color: PALETTE[i % PALETTE.length], pts: t.points.map(p => ({ x: p.h, y: metric === 'colony_area' ? p.area : p.radius })) }));
-    const pick = (r: NonNullable<typeof rows[0]['frame']['result']>) => metric === 'coverage' ? r.coverage_pct : metric === 'area' ? r.total_area_mm2 : r.colony_count;
+    const pick = (r: NonNullable<typeof rows[0]['frame']['result']>) => metric === 'coverage' ? r.coverage_pct : metric === 'area' ? toA(r.total_area_mm2) : r.colony_count;
     return [{ name: METRICS.find(m => m.key === metric)!.label, color: '#3f6b4a', pts: rows.map(r => ({ x: r.hours, y: pick(r.frame.result!) })) }];
   }, [metric, rows, shownTracks]);
 
@@ -107,7 +109,7 @@ export function Results() {
         <Kpi label="Final coverage" value={last!.coverage_pct.toFixed(1) + '%'} sub={`from ${first!.coverage_pct.toFixed(1)}%`} />
         <Kpi label="Coverage growth" value={covRate === null ? '—' : (covRate * 24).toFixed(2) + '%'} sub="per day" />
         <Kpi label="Colonies tracked" value={String(tracks.length)} sub={`${last!.colony_count} in last image`} />
-        <Kpi label="Fastest radial growth" value={tracks.some(t => t.radialRate !== null) ? Math.max(...tracks.map(t => t.radialRate ?? -Infinity)).toFixed(2) : '—'} sub="mm per day" />
+        <Kpi label="Fastest radial growth" value={tracks.some(t => t.radialRate !== null) ? Math.max(...tracks.map(t => t.radialRate ?? -Infinity)).toFixed(2) : '—'} sub={`${LU()} per day`} />
       </div>
 
       {rows.length > 1 && span === 0 && <div className="notice"><I.alert size={16} /><span>These images all have the same capture time, so growth rates can't be calculated. Set the time between photos.</span>
@@ -116,13 +118,13 @@ export function Results() {
         <div className="panel-head">
           <div className="seg">{METRICS.map(m => <button key={m.key} className={metric === m.key ? 'on' : ''} onClick={() => setMetric(m.key)}>{m.label}</button>)}</div>
         </div>
-        <Chart ref={svg} lines={lines} unit={METRICS.find(m => m.key === metric)!.unit} hover={hover} setHover={setHover} />
+        <Chart ref={svg} lines={lines} unit={METRICS.find(m => m.key === metric)!.unit()} hover={hover} setHover={setHover} />
       </section>
 
       <section className="panel">
         <div className="panel-head"><h3>Colony Growth</h3><span className="muted small">Rates are least-squares fits over every image where the colony appears.</span></div>
         <table className="table wide">
-          <thead><tr><th>Colony</th><th>First seen</th><th>Last seen</th><th>Images</th><th>Final area mm²</th><th>Area growth mm²/day</th><th>Radial growth mm/day</th></tr></thead>
+          <thead><tr><th>Colony</th><th>First seen</th><th>Last seen</th><th>Images</th><th>Final area {AU()}</th><th>Area growth {AU()}/day</th><th>Radial growth {LU()}/day</th></tr></thead>
           <tbody>{tracks.map((t, i) => (
             <tr key={t.track}><td><span className="chip" style={i < 10 && (metric === 'colony_area' || metric === 'colony_radius') ? { background: PALETTE[i], color: '#fff' } : {}}>{t.track}</span></td>
               <td>{fmtHours(t.first)}</td><td>{fmtHours(t.last)}</td><td>{t.points.length}</td><td>{t.final.toFixed(2)}</td>
@@ -194,7 +196,7 @@ export const Chart = forwardRef<SVGSVGElement, { lines: Line[]; unit: string; ho
   });
 
 // ---------- PDF report ----------
-async function svgToPng(svg: SVGSVGElement, w: number, h: number): Promise<string> {
+export async function svgToPng(svg: SVGSVGElement, w: number, h: number): Promise<string> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('width', String(w)); clone.setAttribute('height', String(h)); clone.setAttribute('color', '#222');
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
@@ -225,7 +227,7 @@ async function exportPdf(series: Series, chart: SVGSVGElement | null) {
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90);
   doc.text(`${series.name} · ${rows.length} images · generated ${new Date().toLocaleString()}`, M, 27);
   const p = series.params;
-  doc.text(`Dish ${p.dish_mm} mm · sensitivity ${Math.round(p.sensitivity * 100)}% · speck removal ${p.open_radius}px · gap bridging ${p.close_radius}px · min colony ${p.min_area_mm2} mm²${p.keep_previous ? ' · never-shrink on' : ''}`, M, 32, { maxWidth: W - 2 * M });
+  doc.text(`Dish ${nL(p.dish_mm)} ${LU()} · sensitivity ${Math.round(p.sensitivity * 100)}% · speck removal ${p.open_radius}px · gap bridging ${p.close_radius}px · min colony ${nA(p.min_area_mm2, 2)} ${AU()}${p.keep_previous ? ' · never-shrink on' : ''}`, M, 32, { maxWidth: W - 2 * M });
   doc.setTextColor(20);
   const last = rows[rows.length - 1].frame.result!, first = rows[0].frame.result!;
   const kp = [['Final coverage', `${last.coverage_pct.toFixed(2)} %`], ['Initial coverage', `${first.coverage_pct.toFixed(2)} %`], ['Colonies tracked', String(tracks.length)], ['Time span', fmtHours(rows[rows.length - 1].hours)]];
@@ -238,14 +240,14 @@ async function exportPdf(series: Series, chart: SVGSVGElement | null) {
   doc.setFontSize(9); doc.text(`First image · ${fmtHours(rows[0].hours)}`, M, y + s + 5); doc.text(`Last image · ${fmtHours(rows[rows.length - 1].hours)}`, M + s + 6, y + s + 5);
   doc.addPage(); y = 18;
   doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('Colony Growth', M, y); y += 8;
-  const head = ['Colony', 'First seen', 'Last seen', 'Images', 'Final mm²', 'mm²/day', 'Radial mm/day'], cx = [M, M + 20, M + 45, M + 70, M + 90, M + 118, M + 146];
+  const head = ['Colony', 'First seen', 'Last seen', 'Images', `Final ${AU()}`, `${AU()}/day`, `Radial ${LU()}/day`], cx = [M, M + 20, M + 45, M + 70, M + 90, M + 118, M + 146];
   const row = (cells: string[], bold = false) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9); cells.forEach((c, i) => doc.text(c, cx[i], y)); y += 6; if (y > 280) { doc.addPage(); y = 18; } };
   row(head, true);
   tracks.forEach(t => row([String(t.track), fmtHours(t.first), fmtHours(t.last), String(t.points.length), t.final.toFixed(2), t.areaRate?.toFixed(2) ?? '—', t.radialRate?.toFixed(3) ?? '—']));
   y += 6; doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('Images', M, y); y += 8;
   const cx2 = [M, M + 80, M + 105, M + 130, M + 155]; const row2 = (cells: string[], bold = false) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9); cells.forEach((c, i) => doc.text(c, cx2[i], y, { maxWidth: i === 0 ? 76 : 24 })); y += 6; if (y > 280) { doc.addPage(); y = 18; } };
-  row2(['Image', 'Elapsed', 'Coverage %', 'Colonies', 'Area mm²'], true);
-  rows.forEach(r => row2([r.frame.name, fmtHours(r.hours), r.frame.result!.coverage_pct.toFixed(2), String(r.frame.result!.colony_count), r.frame.result!.total_area_mm2.toFixed(1)]));
+  row2(['Image', 'Elapsed', 'Coverage %', 'Colonies', `Area ${AU()}`], true);
+  rows.forEach(r => row2([r.frame.name, fmtHours(r.hours), r.frame.result!.coverage_pct.toFixed(2), String(r.frame.result!.colony_count), nA(r.frame.result!.total_area_mm2)]));
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140); doc.text(`MoldEZ · Truman State University · page ${i} of ${n}`, M, 290); }
   const out = doc.output('arraybuffer') as ArrayBuffer;

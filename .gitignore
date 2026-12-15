@@ -39,3 +39,6 @@ electron/models/
 electron/ort-mac/
 electron/ort-win/
 model-sources/
+
+# Per-platform build inputs
+electron/core-mac/

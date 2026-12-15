@@ -7,6 +7,8 @@ import { addSources, closeSeries, duplicateSession, newSeries, renameSeries, set
 import { editorCmd, getUI, Page, PanelTab, setUI, Tool, useUI } from './ui';
 import { exportCsv, exportText, requestPdf } from './Results';
 import { captureNow, liveRunning } from './Live';
+import { Breakdown } from './Viz';
+import { AU, fromA, fromL, LU, toA, toL } from './format';
 import { HELP } from './help';
 
 export const Fa = ({ i }: { i: string }) => <i className={'fas ' + i} aria-hidden="true" />;
@@ -41,6 +43,7 @@ function TopBar({ onSettings, onVideo }: { onSettings: () => void; onVideo: () =
   const showMask = useUI(u => u.showMask), showLabels = useUI(u => u.showLabels), showDish = useUI(u => u.showDish);
   const quick = useUI(u => u.quickTools), preview = useUI(u => u.previewBar), canUndo = useUI(u => u.canUndo), canRedo = useUI(u => u.canRedo);
   const [tab, setTab] = useState<Tab>(PAGE_TAB[page]);
+  const [sliders, setSliders] = useState(false);
   useEffect(() => setTab(PAGE_TAB[page]), [page]);
   const body = useRef<HTMLDivElement>(null), [folded, setFolded] = useState<Set<string>>(new Set()), [width, setWidth] = useState(0);
   useEffect(() => { const el = body.current; if (!el) return; const ro = new ResizeObserver(() => setWidth(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, []);
@@ -78,8 +81,8 @@ function TopBar({ onSettings, onVideo }: { onSettings: () => void; onVideo: () =
     </div>
     <FitCtx.Provider value={{ folded }}><div ref={body} className="ribbon rb-body" role="tabpanel" aria-label={tab}>
       {tab === 'File' && <>
-        <Group label="Session"><Rb big icon="fa-plus-circle" label="New Session" help={HELP.newSeries} onClick={() => setUI({ naming: 'review' })} />
-          <Rb big icon="fa-th-large" label="All Sessions" help={HELP.allSeries} on={page === 'home'} onClick={() => { closeSeries(); go('home'); }} /></Group>
+        <Group label="Session"><Rb big icon="fa-th-large" label="All Sessions" help={HELP.allSeries} on={page === 'home'} onClick={() => { closeSeries(); go('home'); }} />
+          <Rb big icon="fa-plus-circle" label="New Session" help={HELP.newSeries} onClick={() => setUI({ naming: 'review' })} /></Group>
         <Group label="Import"><Rb big icon="fa-images" label="Add Photos" disabled={!has} help={HELP.addPhotos} onClick={() => pick('images')} />
           <Rb big icon="fa-folder-open" label="Add Folder" disabled={!has} help={HELP.addFolder} onClick={() => pick('folder')} />
           <Rb big icon="fa-film" label="Time-Lapse Video" disabled={!has} help={HELP.video} onClick={onVideo} />
@@ -94,26 +97,30 @@ function TopBar({ onSettings, onVideo }: { onSettings: () => void; onVideo: () =
           <Rb icon="fa-eraser" label="Reset Photo" disabled={!onReview || !frame?.edit} help={HELP.resetPhoto} onClick={() => frame && setPhotoEdit(frame.id, undefined)} /></Group>
       </>}
       {tab === 'Mask' && <>
-        <Group label="Tools">{tool_('add', 'fa-paint-brush', 'Add Colony', HELP.add)}{tool_('erase', 'fa-eraser', 'Erase', HELP.erase)}{tool_('restore', 'fa-history', 'Restore Auto', HELP.restore)}</Group>
+        <Group label="Tools">{tool_('add', 'fa-paint-brush', 'Add Colony', HELP.add)}{tool_('erase', 'fa-eraser', 'Erase', HELP.erase)}<Rb big icon="fa-history" label="Restore Auto" disabled={!onReview || !frame?.edited} help={HELP.restore} onClick={() => frame && restoreAuto(frame.id)} /></Group>
         <Group label={`Brush · ${brush}px`}><Rb icon="fa-minus-circle" label="Smaller" disabled={!onReview} help={HELP.brush} onClick={() => setUI({ brush: Math.max(2, Math.round(brush / 1.25)) })} />
           <Rb icon="fa-plus-circle" label="Larger" disabled={!onReview} help={HELP.brush} onClick={() => setUI({ brush: Math.min(240, Math.round(brush * 1.25)) })} /></Group>
         <Group label="Dish">{tool_('dish', 'fa-circle-notch', 'Adjust Dish', HELP.dish)}
           <Rb icon="fa-magic" label="Automatic Dish" disabled={!onReview || !frame?.manualDish} help={HELP.autoDish} onClick={() => frame && setManualDish(frame.id, undefined)} /></Group>
-        <Group label="Edits"><Rb icon="fa-times-circle" label="Clear Edits" disabled={!onReview || !frame?.edited} help={HELP.clearEdits} onClick={() => frame && saveEdits(frame.id, null)} /></Group>
       </>}
       {tab === 'Cleanup' && <>
+        <Group label="Dish & Timing"><NumField label={`Plate diameter (${LU()})`} value={+toL(p.dish_mm).toFixed(2)} min={toL(10)} max={toL(300)} help={HELP.dishMm} onChange={v => setParams({ dish_mm: fromL(v) })} />
+          {series && <label className="rb-field" data-help={HELP.timing}><span>Image times</span><select value={series.timing.mode} onChange={e => setTiming({ ...series.timing, mode: e.target.value as 'auto' | 'interval' })}><option value="auto">Photo dates</option><option value="interval">Fixed interval</option></select></label>}
+          {series?.timing.mode === 'interval' && <NumField label="Interval (min)" value={series.timing.intervalMin} min={1} help={HELP.timing} onChange={v => setTiming({ ...series.timing, intervalMin: Math.max(1, v) })} />}</Group>
         <Group label="Detection"><NumField label="Sensitivity (%)" value={Math.round(p.sensitivity * 100)} min={5} max={95} help={HELP.sensitivity} onChange={v => setParams({ sensitivity: Math.min(0.95, Math.max(0.05, v / 100)) })} />
-          <NumField label="Smallest colony (mm²)" value={p.min_area_mm2} min={0} step={0.1} help={HELP.minArea} onChange={v => setParams({ min_area_mm2: Math.max(0, v) })} /></Group>
+          <NumField label={`Smallest colony (${AU()})`} value={+toA(p.min_area_mm2).toFixed(4)} min={0} step={toA(0.1)} help={HELP.minArea} onChange={v => setParams({ min_area_mm2: Math.max(0, fromA(v)) })} /></Group>
         <Group label="Advanced Detection"><Rb icon="fa-sun" label="Contrast Boost" on={d.clahe} disabled={!has} help={HELP.clahe} onClick={() => setDetect({ clahe: !d.clahe })} />
           <NumField label="Boost limit" value={d.clahe_clip} min={0.5} max={10} step={0.5} help={HELP.clahe} onChange={v => setDetect({ clahe_clip: Math.min(10, Math.max(0.5, v)) })} />
           <NumField label="Boost tiles" value={d.clahe_tile} min={2} max={32} help={HELP.clahe} onChange={v => setDetect({ clahe_tile: Math.round(Math.min(32, Math.max(2, v))) })} />
           <NumField label="Dish confidence (%)" value={Math.round(d.dish_confidence * 100)} min={5} max={95} help={HELP.dishConf} onChange={v => setDetect({ dish_confidence: Math.min(0.95, Math.max(0.05, v / 100)) })} /></Group>
         <Group label="Mask"><Rb icon="fa-fill-drip" label="Fill Holes" on={p.fill_holes} disabled={!has} help={HELP.fill} onClick={() => setParams({ fill_holes: !p.fill_holes })} />
           <Rb icon="fa-lock" label="Never Shrink" on={p.keep_previous} disabled={!has} help={HELP.keep} onClick={() => setParams({ keep_previous: !p.keep_previous })} />
-          <Rb icon="fa-sliders-h" label="All Settings" disabled={!has} help={HELP.allSettings} onClick={() => { go('review'); setUI({ panel: 'cleanup' }); }} /></Group>
-        <Group label="Dish & Timing"><NumField label="Dish diameter (mm)" value={p.dish_mm} min={10} max={300} help={HELP.dishMm} onChange={v => setParams({ dish_mm: v })} />
-          {series && <label className="rb-field" data-help={HELP.timing}><span>Image times</span><select value={series.timing.mode} onChange={e => setTiming({ ...series.timing, mode: e.target.value as 'auto' | 'interval' })}><option value="auto">Photo dates</option><option value="interval">Fixed interval</option></select></label>}
-          {series?.timing.mode === 'interval' && <NumField label="Interval (min)" value={series.timing.intervalMin} min={1} help={HELP.timing} onChange={v => setTiming({ ...series.timing, intervalMin: Math.max(1, v) })} />}</Group>
+</Group>
+        <Group label="Refine"><NumField label="Remove specks (px)" value={p.open_radius} min={0} max={12} step={0.5} help={HELP.specks} onChange={v => setParams({ open_radius: Math.min(12, Math.max(0, v)) })} />
+          <NumField label="Bridge gaps (px)" value={p.close_radius} min={0} max={16} step={0.5} help={HELP.gaps} onChange={v => setParams({ close_radius: Math.min(16, Math.max(0, v)) })} />
+          <NumField label="Smooth outlines (px)" value={p.smooth} min={0} max={8} step={0.5} help={HELP.smooth} onChange={v => setParams({ smooth: Math.min(8, Math.max(0, v)) })} />
+          <NumField label="Ignore dish rim (%)" value={+(p.rim_margin * 100).toFixed(1)} min={0} max={20} step={0.5} help={HELP.rim} onChange={v => setParams({ rim_margin: Math.min(0.2, Math.max(0, v / 100)) })} /></Group>
+        <Group label="Fine-Tune"><Rb big icon="fa-sliders-h" label="All Sliders" on={sliders} disabled={!has} help="Opens every cleanup setting as a slider, so you can drag and watch the mask change." onClick={() => setSliders(v => !v)} /></Group>
         <Group label="Session"><Rb icon="fa-undo-alt" label="Reset Cleanup" disabled={!has} help={HELP.reset} onClick={() => setParams({ ...DEFAULT_PARAMS, dish_mm: p.dish_mm })} />
           <Rb icon="fa-sync" label="Re-run All" disabled={!has} help={HELP.rerun} onClick={() => reclean()} /></Group>
       </>}
@@ -124,9 +131,6 @@ function TopBar({ onSettings, onVideo }: { onSettings: () => void; onVideo: () =
         <Group label="Framing"><Rb icon="fa-expand" label="Fit Dish" disabled={!onReview} help={HELP.fit} onClick={() => editorCmd.fit?.()} />
           <Rb icon="fa-search-plus" label="Zoom In" disabled={!onReview} help={HELP.zoom} onClick={() => editorCmd.zoomBy?.(1.4)} />
           <Rb icon="fa-search-minus" label="Zoom Out" disabled={!onReview} help={HELP.zoom} onClick={() => editorCmd.zoomBy?.(1 / 1.4)} /></Group>
-        <Group label="Workspace"><Rb icon="fa-microscope" label="Review" on={page === 'review'} disabled={!has} onClick={() => go('review')} />
-          <Rb icon="fa-chart-line" label="Results" on={page === 'results'} disabled={!has} onClick={() => go('results')} />
-</Group>
         <Group label="Panels"><Rb icon="fa-columns" label="Quick Tools" on={quick} help={HELP.quick} onClick={() => setUI({ quickTools: !quick })} />
           <Rb icon="fa-columns" label="Preview Bar" on={preview} help={HELP.preview} onClick={() => setUI({ previewBar: !preview })} /></Group>
       </>}
@@ -137,14 +141,17 @@ function TopBar({ onSettings, onVideo }: { onSettings: () => void; onVideo: () =
       {tab === 'Export' && <>
         <Group label="Data"><Rb big icon="fa-file-csv" label="Images CSV" disabled={!has} help={HELP.imagesCsv} onClick={() => series && exportCsv(series, 'images')} />
           <Rb big icon="fa-file-csv" label="Colonies CSV" disabled={!has} help={HELP.coloniesCsv} onClick={() => series && exportCsv(series, 'colonies')} /></Group>
-        <Group label="Report"><Rb big icon="fa-file-pdf" label="PDF Report" disabled={!has} help={HELP.pdf} onClick={() => { go('results'); requestPdf(); }} />
+        <Group label="Report"><Rb big icon="fa-file-pdf" label="PDF Report" disabled={!has} help={HELP.pdf} onClick={() => { go('review'); setUI({ panel: 'measure' }); setTimeout(requestPdf, 400); }} />
           <Rb big icon="fa-file-alt" label="Results Text" disabled={!has} help={HELP.text} onClick={() => series && exportText(series).catch(e => setError(e.message))} /></Group>
       </>}
     </div></FitCtx.Provider>
+    {sliders && tab === 'Cleanup' && has && <SliderPanel anchor={body.current} close={() => setSliders(false)} />}
   </header>;
 }
 
 /* ---------- Quick Tools: compact icon palette, like an editing app's toolbar ---------- */
+/** One-click Restore Auto: through the editor when it is open (so it can be undone), else straight to the store. */
+export function restoreAuto(id: string) { if (editorCmd.restoreAuto) editorCmd.restoreAuto(); else saveEdits(id, null); }
 function QuickTools() {
   const series = useStore(s => s.series);
   const page = useUI(u => u.page), tool = useUI(u => u.tool), current = useUI(u => u.current), brush = useUI(u => u.brush), canUndo = useUI(u => u.canUndo), canRedo = useUI(u => u.canRedo);
@@ -157,7 +164,7 @@ function QuickTools() {
   const t = (k: Tool, label: string, icon: string, help: string, key: string) => ic(label, icon, tool === k, () => setUI({ tool: tool === k ? 'pan' : k }), !on, help, key);
   return <nav className="rx-quick-inner mz-quick" aria-label="Quick tools">
     <div className="qt-group"><h3>Tools</h3><div className="qt-grid">
-      {t('add', 'Add colony', 'fa-paint-brush', HELP.add, 'B')}{t('erase', 'Erase', 'fa-eraser', HELP.erase, 'E')}{t('restore', 'Restore auto', 'fa-history', HELP.restore, 'R')}
+      {t('add', 'Add colony', 'fa-paint-brush', HELP.add, 'B')}{t('erase', 'Erase', 'fa-eraser', HELP.erase, 'E')}{ic('Restore auto', 'fa-history', false, () => frame && restoreAuto(frame.id), !on || !frame?.edited, HELP.restore, 'R')}
       {t('dish', 'Adjust dish', 'fa-circle-notch', HELP.dish, 'D')}</div></div>
     <div className="qt-group"><h3>Brush</h3><div className="qt-brush">
       {ic('Smaller brush', 'fa-minus', false, () => setUI({ brush: Math.max(2, Math.round(brush / 1.25)) }), !on, HELP.brush, '[')}
@@ -165,7 +172,7 @@ function QuickTools() {
       {ic('Larger brush', 'fa-plus', false, () => setUI({ brush: Math.min(240, Math.round(brush * 1.25)) }), !on, HELP.brush, ']')}</div></div>
     <div className="qt-group"><h3>History</h3><div className="qt-grid">
       {ic('Undo', 'fa-undo', false, () => editorCmd.undo?.(), !canUndo, HELP.undo, '⌘Z')}{ic('Redo', 'fa-redo', false, () => editorCmd.redo?.(), !canRedo, HELP.undo, '⇧⌘Z')}
-      {ic('Clear edits', 'fa-times-circle', false, () => frame && saveEdits(frame.id, null), !on || !frame?.edited, HELP.clearEdits)}</div></div>
+</div></div>
     <div className="qt-group"><h3>View</h3><div className="qt-grid">
       {ic('Zoom out', 'fa-search-minus', false, () => editorCmd.zoomBy?.(1 / 1.4), !on, HELP.zoom)}{ic('Fit dish', 'fa-expand', false, () => editorCmd.fit?.(), !on, HELP.fit, 'F')}{ic('Zoom in', 'fa-search-plus', false, () => editorCmd.zoomBy?.(1.4), !on, HELP.zoom)}
       {ic('Mask', 'fa-adjust', showMask, () => setUI({ showMask: !showMask }), false, HELP.showMask, 'M')}{ic('Colony numbers', 'fa-hashtag', showLabels, () => setUI({ showLabels: !showLabels }), false, HELP.labels)}{ic('Dish outline', 'fa-dot-circle', showDish, () => setUI({ showDish: !showDish }), false, HELP.dishOutline)}</div></div>
@@ -203,8 +210,16 @@ function PreviewBar() {
   return <aside className="rx-preview-inner" aria-label="Preview">
     <h3 className="rx-preview-head">Preview</h3>
     <div className={'rx-help' + (help ? ' on' : '')} aria-live="polite">{help ? <><h4>{help.label}</h4><p>{help.what}</p></> : <>{msg.title && <h4>{msg.title}</h4>}<p className={msg.needs ? 'error' : ''}>{msg.text}</p><p className="rx-help-idle">Point at any control to see what it does.</p></>}</div>
+    {series && <DataViz series={series} current={current} />}
 
   </aside>;
+}
+/* Mark IV's Area Breakdown for the current image (the full charts live in the Visualization tab). */
+function DataViz({ series, current }: { series: any; current: string | null }) {
+  const rows = timeline(series).filter((t: any) => t.frame.result);
+  if (!rows.length) return null;
+  const cur = rows.find((t: any) => t.frame.id === current) ?? rows[rows.length - 1];
+  return <div className="mz-viz"><h4>Area Breakdown</h4><Breakdown frame={cur.frame} /></div>;
 }
 /* ---------- panel tabs and status line ---------- */
 export function PanelTabs({ tabs }: { tabs: { key: PanelTab; label: string; disabled?: boolean }[] }) {
@@ -252,3 +267,30 @@ export function Shell({ children, panels, onSettings, onVideo }: { children: Rea
   </>;
 }
 export { getUI };
+
+type SliderDef = { key: 'sensitivity' | 'open_radius' | 'close_radius' | 'smooth' | 'min_area_mm2' | 'rim_margin'; label: string; help: string; min: number; max: number; step: number; fmt: (v: number) => string };
+const SLIDERS: SliderDef[] = [
+  { key: 'sensitivity', label: 'Sensitivity', help: 'Higher includes fainter, thinner growth at colony edges.', min: 0.05, max: 0.95, step: 0.01, fmt: v => `${Math.round(v * 100)}%` },
+  { key: 'open_radius', label: 'Remove specks', help: 'Clears dust, condensation dots and thin strands.', min: 0, max: 12, step: 0.5, fmt: v => v ? `${v}px` : 'Off' },
+  { key: 'close_radius', label: 'Bridge gaps', help: 'Joins broken pieces of the same colony.', min: 0, max: 16, step: 0.5, fmt: v => v ? `${v}px` : 'Off' },
+  { key: 'smooth', label: 'Smooth outlines', help: 'Rounds jagged edges without changing area.', min: 0, max: 8, step: 0.5, fmt: v => v ? `${v}px` : 'Off' },
+  { key: 'min_area_mm2', label: 'Smallest colony', help: 'Drops detections smaller than this area.', min: 0, max: 20, step: 0.1, fmt: v => `${+toA(v).toFixed(4)} ${AU()}` },
+  { key: 'rim_margin', label: 'Ignore dish rim', help: 'Excludes the rim band, where glare causes false hits.', min: 0, max: 0.2, step: 0.005, fmt: v => `${(v * 100).toFixed(1)}%` },
+];
+/** Fold-out under the ribbon: every cleanup setting as a slider. Applies on release, so the mask rebuilds once per drag. */
+function SliderPanel({ close, anchor }: { close: () => void; anchor: HTMLElement | null }) {
+  const [box, setBox] = useState({ top: 160, left: 190, right: 24 });
+  useLayoutEffect(() => { const f = () => { const r = anchor?.getBoundingClientRect(); if (r) setBox({ top: r.bottom + 6, left: r.left, right: Math.max(16, window.innerWidth - r.right) }); }; f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, [anchor]);
+  const p = useStore(s => s.series!.params);
+  const [draft, setDraft] = useState<Partial<Record<SliderDef['key'], number>>>({});
+  useEffect(() => setDraft({}), [p]);
+  return <div className="mz-sliders" style={{ top: box.top, left: box.left, right: box.right }} role="region" aria-label="Cleanup sliders">
+    <header><strong>Cleanup Settings</strong><small>Applies to every image in this session. Brush edits stay on top.</small>
+      <button type="button" className="mz-sliders-x" aria-label="Close sliders" onClick={close}><Fa i="fa-times" /></button></header>
+    <div className="mz-sliders-grid">{SLIDERS.map(d => { const v = draft[d.key] ?? (p[d.key] as number);
+      const commit = () => { const x = draft[d.key]; if (x !== undefined && x !== p[d.key]) setParams({ [d.key]: x }); };
+      return <label key={d.key} className="mz-slider"><span className="mz-slider-top"><b>{d.label}</b><em>{d.fmt(v)}</em></span>
+        <input type="range" min={d.min} max={d.max} step={d.step} value={v} onChange={e => setDraft(o => ({ ...o, [d.key]: +e.target.value }))} onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
+        <small>{d.help}</small></label>; })}</div>
+  </div>;
+}

@@ -1,6 +1,6 @@
 {
   "name": "moldez",
-  "version": "5.0.0",
+  "version": "4.5.0",
   "private": true,
   "description": "MoldEZ: offline fungal colony analysis for time-lapse dish photos and live camera capture",
   "scripts": {
