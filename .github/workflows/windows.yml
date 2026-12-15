@@ -1,0 +1,51 @@
+# Builds the Windows installer and attaches it to the GitHub release for the tag.
+name: Windows build
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Rust core
+        working-directory: native/moldez-core
+        run: cargo build --release
+      - name: Build interface
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npx vite build
+      - name: Gather Windows binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force electron/bin-win | Out-Null
+          Copy-Item native/moldez-core/target/release/moldez-core.exe electron/bin-win/
+          # FFmpeg (LGPL build) for time-lapse video import
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-lgpl-7.1.zip"
+          Invoke-WebRequest $url -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-x
+          $bin = Get-ChildItem ffmpeg-x -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $bin.FullName electron/bin-win/
+          Copy-Item (Join-Path $bin.DirectoryName ffprobe.exe) electron/bin-win/
+          Copy-Item (Get-ChildItem ffmpeg-x -Recurse -Filter LICENSE.txt | Select-Object -First 1).FullName electron/bin-win/FFMPEG-LICENSE.txt
+      - name: Package installer
+        working-directory: electron
+        run: |
+          npm ci
+          npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoldEZ-windows
+          path: dist-electron/*.exe
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        shell: bash
+        run: gh release upload "${GITHUB_REF_NAME}" dist-electron/MoldEZ-*-win-x64.exe --clobber
