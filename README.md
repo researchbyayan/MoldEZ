@@ -3,7 +3,7 @@
 <p align="center"><b>Fungal colony analysis for Petri dish photos. Offline, on your own computer.</b><br>
 Version 4.5.0 · macOS (Apple silicon and Intel) · Windows</p>
 
-<p align="center"><a href="https://researchbyayan.github.io/MoldEZ/">Website</a> · <a href="https://github.com/researchbyayan/MoldEZ/releases/latest">Download</a> · <a href="docs/ARCHITECTURE.md">Architecture</a></p>
+<p align="center"><a href="https://researchbyayan.github.io/moldez/">Website</a> · <a href="https://github.com/researchbyayan/moldez/releases/latest">Download</a> · <a href="docs/ARCHITECTURE.md">Architecture</a></p>
 
 <p align="center"><img src="website/img/02-review.jpg" alt="MoldEZ showing a dish with its colony outlined" width="860"></p>
 
@@ -17,7 +17,7 @@ MoldEZ finds the dish in a photo, outlines every colony, measures each one in re
 | Mac with Intel | `MoldEZ-4.5.0-mac-x64.dmg` |
 | Windows 10 or 11, 64-bit | `MoldEZ-4.5.0-win-x64.exe` |
 
-All three are on the [releases page](https://github.com/researchbyayan/MoldEZ/releases/latest). The Mac builds are not notarized yet: on first launch, right-click MoldEZ in Applications and choose **Open**.
+All three are on the [releases page](https://github.com/researchbyayan/moldez/releases/latest). The Mac builds are not notarized yet: on first launch, right-click MoldEZ in Applications and choose **Open**.
 
 ## Features
 
