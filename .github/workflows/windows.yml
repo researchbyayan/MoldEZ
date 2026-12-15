@@ -28,7 +28,7 @@ jobs:
           New-Item -ItemType Directory -Force electron/bin-win | Out-Null
           Copy-Item native/moldez-core/target/release/moldez-core.exe electron/bin-win/
           # FFmpeg (LGPL build) for time-lapse video import
-          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-lgpl-7.1.zip"
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-lgpl-9.1.zip"
           Invoke-WebRequest $url -OutFile ffmpeg.zip
           Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-x
           $bin = Get-ChildItem ffmpeg-x -Recurse -Filter ffmpeg.exe | Select-Object -First 1
