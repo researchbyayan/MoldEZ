@@ -128,6 +128,9 @@ footer p { margin: 6px 0; } footer a { color: var(--ink2); }
 footer .wm { font-size: 20px; margin: 0 0 10px; }
 .brand .logo { height: 30px; width: auto; display: block; }
 footer .foot-logo { height: 24px; width: auto; margin: 0 auto 14px; }
-.samples { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 20px; padding: 24px 30px; border-radius: var(--r); border: 1px dashed var(--green); background: #f3fbf7; }
+.samples { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 20px; padding: 24px 30px; border-radius: var(--r); border: 1px solid #cdeedd; background: #f3fbf7; }
 .samples strong { display: block; font-weight: 600; }
 .samples span { color: var(--ink2); font-weight: 300; font-size: 15px; }
+.samples .btn-ghost { background: #fff; border-color: var(--green); color: var(--green-d); }
+.samples .btn-ghost:hover { background: var(--green-d); color: #fff; }
+.samples span { display: block; margin-top: 2px; }
