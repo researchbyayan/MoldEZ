@@ -1638,7 +1638,7 @@ class MoldEZAnalyzer:
             self.tile_scale.pack(side=tk.LEFT, padx=8)
         else:
             tk.Label(c15,
-                     text="⚠ OpenCV not available — pip install opencv-python",
+                     text="⚠ OpenCV not available: pip install opencv-python",
                      font=("Segoe UI", 10), fg=self.colors['warning'],
                      bg=self.colors['card']).pack()
 
@@ -3055,7 +3055,7 @@ class MoldEZAnalyzer:
             self.image_display.config(image=ph, text="")
             self.image_display.image = ph
             self.detection_info.config(
-                text="Image loaded — ready for analysis")
+                text="Image loaded, ready for analysis")
         except Exception:
             self.image_display.config(text="Error loading preview")
 
@@ -3172,7 +3172,7 @@ class MoldEZAnalyzer:
                             tk.END, s))
                 else:
                     self.update_status(
-                        "No dish detected — adjust confidence?")
+                        "No dish detected. Adjust confidence?")
                     if not realtime:
                         self.show_message(
                             "warning", "Detection Failed",
@@ -3361,7 +3361,7 @@ class MoldEZAnalyzer:
     def calculate_area(self):
         if self.detected_plate_pixels == 0:
             self.show_message("error", "Error",
-                              "No plate detected — run detection first.")
+                              "No plate detected. Run detection first.")
             return
         try:
             ed = float(self.diameter_var.get())
@@ -3558,7 +3558,7 @@ class MoldEZAnalyzer:
                 self.update_analyses_tree()
                 self.show_message(
                     "info", "Loaded",
-                    f"Session '{sd['name']}' — "
+                    f"Session '{sd['name']}': "
                     f"{len(self.analysis_history)} analyses.")
             except Exception as e:
                 self.show_message("error", "Error", str(e))
@@ -3582,7 +3582,7 @@ class MoldEZAnalyzer:
     def export_pdf(self):
         if not REPORTLAB_AVAILABLE:
             self.show_message("error", "Error",
-                              "ReportLab missing — pip install reportlab")
+                              "ReportLab missing: pip install reportlab")
             return
         if not self.analysis_history:
             self.show_message("warning", "Warning",
@@ -3859,7 +3859,7 @@ class MoldEZAnalyzer:
             story.append(Spacer(1, 8))
             px_val = a.get('plate_pixels')
             px_str = (f"{int(px_val):,}"
-                      if isinstance(px_val, (int, np.integer)) else "—")
+                      if isinstance(px_val, (int, np.integer)) else "–")
             mrows = [
                 ["Plate Diameter", f"{a['diameter']:.1f} mm",
                  "Culture Area", f"{a['Culture_area']:.2f} mm²"],

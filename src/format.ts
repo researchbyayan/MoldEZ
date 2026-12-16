@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 export function fmtHours(h: number) {
-  if (!Number.isFinite(h)) return '—';
+  if (!Number.isFinite(h)) return '–';
   if (h < 1) return `${Math.round(h * 60)} min`;
   if (h < 48) return `${h.toFixed(h < 10 ? 1 : 0)} h`;
   return `${(h / 24).toFixed(1)} d`;

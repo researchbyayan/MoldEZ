@@ -59,14 +59,14 @@ function TopBar({ onSettings, onVideo }: { onSettings: () => void; onVideo: () =
   const go = (p: Page) => setUI({ page: p });
   const p = series?.params ?? DEFAULT_PARAMS;
   const d = { ...DEFAULT_DETECT, ...series?.detect };
-  const title = series ? (frame && page === 'review' ? `${series.name} — ${frame.name}` : series.name) : 'MoldEZ';
+  const title = series ? (frame && page === 'review' ? `${series.name} · ${frame.name}` : series.name) : 'MoldEZ';
 
   return <header className="rx-top">
     <div className="rx-title">{series
       ? <input id="session-title" className="mz-title-input" defaultValue={series.name} key={series.id + series.name} aria-label="Session name" spellCheck={false}
           onBlur={e => { const v = e.target.value.trim(); if (v && v !== series.name) renameSeries(v); else e.target.value = series.name; }}
           onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { (e.target as HTMLInputElement).value = series.name; (e.target as HTMLInputElement).blur(); } }} />
-      : title}{series && frame && page === 'review' && <span className="mz-title-sub"> — {frame.name}</span>}</div>
+      : title}{series && frame && page === 'review' && <span className="mz-title-sub"> · {frame.name}</span>}</div>
     <div className="app-identity rx-brand">
       <strong className="app-wordmark mz-mark"><img className="brand-mascot" src="lib/mascot-nav.png" alt="MoldEZ" />
 </strong>

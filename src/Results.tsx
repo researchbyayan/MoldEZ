@@ -72,7 +72,7 @@ export async function exportText(series: Series) {
     out += `${r.frame.name}\n  Time: ${new Date(r.frame.time).toLocaleString()} (${fmtHours(r.hours)})\n  Coverage: ${f(x.coverage_pct)}%\n  Colonies: ${x.colony_count}\n  Colony area: ${nA(x.total_area_mm2, 3)} ${AU()}\n  Dish area: ${nA(x.dish_area_mm2, 1)} ${AU()}\n\n`; }
   if (steps.length) {
     out += `=== GROWTH BETWEEN IMAGES ===\n\n`;
-    for (const s of steps) out += `From ${s.from} -> ${s.to}:\n  Time interval: ${f(s.hours)} hours\n  Area change: ${nA(s.areaChange, 3)} ${AU()}\n  Growth rate: ${s.rate === null ? '—' : nA(s.rate, 4) + ' ' + AU() + '/hour'}\n\n`;
+    for (const s of steps) out += `From ${s.from} -> ${s.to}:\n  Time interval: ${f(s.hours)} hours\n  Area change: ${nA(s.areaChange, 3)} ${AU()}\n  Growth rate: ${s.rate === null ? '–' : nA(s.rate, 4) + ' ' + AU() + '/hour'}\n\n`;
     out += `Overall: ${nA(total, 3)} ${AU()} over ${f(span)} hours${rate === null ? '' : ` (${nA(rate, 4)} ${AU()}/hour)`}\n`;
   }
   const p = await bridge().saveFile({ name: `${series.name} - results.txt`, data: out, filters: [{ name: 'Text', extensions: ['txt'] }] });
@@ -107,9 +107,9 @@ export function Results() {
       <div className="kpis">
         <Kpi label="Images" value={String(rows.length)} sub={fmtHours(span) + ' span'} />
         <Kpi label="Final coverage" value={last!.coverage_pct.toFixed(1) + '%'} sub={`from ${first!.coverage_pct.toFixed(1)}%`} />
-        <Kpi label="Coverage growth" value={covRate === null ? '—' : (covRate * 24).toFixed(2) + '%'} sub="per day" />
+        <Kpi label="Coverage growth" value={covRate === null ? '–' : (covRate * 24).toFixed(2) + '%'} sub="per day" />
         <Kpi label="Colonies tracked" value={String(tracks.length)} sub={`${last!.colony_count} in last image`} />
-        <Kpi label="Fastest radial growth" value={tracks.some(t => t.radialRate !== null) ? Math.max(...tracks.map(t => t.radialRate ?? -Infinity)).toFixed(2) : '—'} sub={`${LU()} per day`} />
+        <Kpi label="Fastest radial growth" value={tracks.some(t => t.radialRate !== null) ? Math.max(...tracks.map(t => t.radialRate ?? -Infinity)).toFixed(2) : '–'} sub={`${LU()} per day`} />
       </div>
 
       {rows.length > 1 && span === 0 && <div className="notice"><I.alert size={16} /><span>These images all have the same capture time, so growth rates can't be calculated. Set the time between photos.</span>
@@ -128,7 +128,7 @@ export function Results() {
           <tbody>{tracks.map((t, i) => (
             <tr key={t.track}><td><span className="chip" style={i < 10 && (metric === 'colony_area' || metric === 'colony_radius') ? { background: PALETTE[i], color: '#fff' } : {}}>{t.track}</span></td>
               <td>{fmtHours(t.first)}</td><td>{fmtHours(t.last)}</td><td>{t.points.length}</td><td>{t.final.toFixed(2)}</td>
-              <td>{t.areaRate === null ? '—' : t.areaRate.toFixed(2)}</td><td>{t.radialRate === null ? '—' : t.radialRate.toFixed(3)}</td></tr>))}</tbody>
+              <td>{t.areaRate === null ? '–' : t.areaRate.toFixed(2)}</td><td>{t.radialRate === null ? '–' : t.radialRate.toFixed(3)}</td></tr>))}</tbody>
         </table>
       </section>
     </div>
@@ -243,7 +243,7 @@ async function exportPdf(series: Series, chart: SVGSVGElement | null) {
   const head = ['Colony', 'First seen', 'Last seen', 'Images', `Final ${AU()}`, `${AU()}/day`, `Radial ${LU()}/day`], cx = [M, M + 20, M + 45, M + 70, M + 90, M + 118, M + 146];
   const row = (cells: string[], bold = false) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9); cells.forEach((c, i) => doc.text(c, cx[i], y)); y += 6; if (y > 280) { doc.addPage(); y = 18; } };
   row(head, true);
-  tracks.forEach(t => row([String(t.track), fmtHours(t.first), fmtHours(t.last), String(t.points.length), t.final.toFixed(2), t.areaRate?.toFixed(2) ?? '—', t.radialRate?.toFixed(3) ?? '—']));
+  tracks.forEach(t => row([String(t.track), fmtHours(t.first), fmtHours(t.last), String(t.points.length), t.final.toFixed(2), t.areaRate?.toFixed(2) ?? '–', t.radialRate?.toFixed(3) ?? '–']));
   y += 6; doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('Images', M, y); y += 8;
   const cx2 = [M, M + 80, M + 105, M + 130, M + 155]; const row2 = (cells: string[], bold = false) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(9); cells.forEach((c, i) => doc.text(c, cx2[i], y, { maxWidth: i === 0 ? 76 : 24 })); y += 6; if (y > 280) { doc.addPage(); y = 18; } };
   row2(['Image', 'Elapsed', 'Coverage %', 'Colonies', `Area ${AU()}`], true);

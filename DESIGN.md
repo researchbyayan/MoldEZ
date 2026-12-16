@@ -185,11 +185,11 @@ It replaces the flat hairline border on the element.
 | Panels, video card, Settings | neutral black/white gradient | full |
 | White/neutral buttons, inputs, Close, active sidebar row | neutral black/white gradient | 55% (softer, more natural) |
 | Green (primary) buttons | green-white gradient | 60% |
-| System anchors and the review card | purple gradient | — |
-| User anchors | green gradient | — |
+| System anchors and the review card | purple gradient | – |
+| User anchors | green gradient | – |
 | Ghost buttons (Fit Frame, H/C/T…) | neutral | only on hover or when on |
-| Icon buttons (zoom −/+, undo, redo, steps) | **none** | — |
-| Dropdowns (`select`) | cannot take `::after`, so a bevel outline only | — |
+| Icon buttons (zoom −/+, undo, redo, steps) | **none** | – |
+| Dropdowns (`select`) | cannot take `::after`, so a bevel outline only | – |
 
 - Rims appear only when `data-glass="on"`. With glass off, every surface uses its plain 1px hairline border.
 - In dark mode the neutral rim uses the white-fringe variant.
@@ -208,7 +208,7 @@ It replaces the flat hairline border on the element.
 | Input, dropdown | 32px tall | 10px |
 | Anchor-list row | 32px tall, one line, `…` when too long | 9px |
 | Sidebar row | 40px tall | 9px |
-| Panel, card, Settings | — | 12px |
+| Panel, card, Settings | – | 12px |
 | Window outline | 1px | 10px |
 
 - Never mix radii within a role. The consistency check below must show a single value per role.

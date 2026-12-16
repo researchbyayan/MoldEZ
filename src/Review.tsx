@@ -114,13 +114,13 @@ function Compare({ ids }: { ids?: string[] }) {
     <div className="stats">
       <div><small>Time span</small><b>{fmtHours(c.span)}</b></div>
       <div><small>Area change</small><b>{c.total >= 0 ? '+' : ''}{nA(c.total, 2)}<em>{AU()}</em></b></div>
-      <div><small>Growth rate</small><b>{c.rate === null ? '—' : nA(c.rate, 3)}<em>{AU()}/h</em></b></div>
+      <div><small>Growth rate</small><b>{c.rate === null ? '–' : nA(c.rate, 3)}<em>{AU()}/h</em></b></div>
       <div><small>Images</small><b>{c.rows.length}</b></div>
     </div>
     <table className="table">
       <thead><tr><th>From</th><th>To</th><th>Interval</th><th>Area change {AU()}</th><th>Coverage change</th><th>Rate {AU()}/h</th></tr></thead>
       <tbody>{c.steps.map((s, i) => <tr key={i}><td>{s.from}</td><td>{s.to}</td><td>{fmtHours(s.hours)}</td><td>{s.areaChange >= 0 ? '+' : ''}{nA(s.areaChange, 3)}</td>
-        <td>{s.coverageChange >= 0 ? '+' : ''}{s.coverageChange.toFixed(2)}%</td><td>{s.rate === null ? '—' : nA(s.rate, 4)}</td></tr>)}</tbody>
+        <td>{s.coverageChange >= 0 ? '+' : ''}{s.coverageChange.toFixed(2)}%</td><td>{s.rate === null ? '–' : nA(s.rate, 4)}</td></tr>)}</tbody>
     </table>
     {c.span === 0 && <p className="muted small">These images share one capture time, so rates can't be calculated. Set a fixed interval in Cleanup › Image times.</p>}
   </div>;

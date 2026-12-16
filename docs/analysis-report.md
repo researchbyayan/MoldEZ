@@ -60,12 +60,12 @@
 | Default diameter | 100 mm (Auto) | 90 mm |
 | Coverage | ×105, can exceed 100% | ×`COVERAGE_GAIN`, capped at 100% |
 | Pie | ×103 / ×97 distortion | True split |
-| Colonies | — | Measured and tracked |
+| Colonies | – | Measured and tracked |
 | Trend window | Last 10 | All images |
 | Growth | Pairwise difference | Fitted rate per colony, plus pairwise in Compare |
-| Cleanup | — | Seven settings, plus brush |
+| Cleanup | – | Seven settings, plus brush |
 | PDF | One table | Full report |
-| CSV | — | Two files |
+| CSV | – | Two files |
 
 ## 4. What still looks illogical (to plan)
 1. **Two trend charts on different x-axes.** Visualization uses image number; Measurements uses time.
