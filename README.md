@@ -1,4 +1,4 @@
-<p align="center"><img src="electron/icon-1024.png" alt="MoldEZ" width="140"></p>
+<p align="center"><img src="assets/brand/app-logo.png" alt="MoldEZ" width="140"></p>
 
 <h1 align="center">MoldEZ</h1>
 
