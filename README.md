@@ -5,13 +5,6 @@
 <p align="center"><b>Fungal Colony Analysis for Petri Dish Photos.</b></p>
 
 <p align="center">
-  <a href="https://github.com/researchbyayan/MoldEZ/releases/latest">Download</a> &nbsp;·&nbsp;
-  <a href="https://researchbyayan.github.io/MoldEZ/">Website</a> &nbsp;·&nbsp;
-  <a href="#see-it-in-action">Features</a> &nbsp;·&nbsp;
-  <a href="docs/ARCHITECTURE.md">Architecture</a>
-</p>
-
-<p align="center">
   <a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-macos.svg" width="166" height="30" alt="Download for macOS"></a>
   &nbsp;
   <a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-windows.svg" width="184" height="30" alt="Download for Windows"></a>
