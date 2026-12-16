@@ -1,31 +1,18 @@
-<div align="center">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="lib/wordmark-light.png">
+    <img src="lib/wordmark-ink.png" alt="MoldEZ" width="360">
+  </picture>
+</p>
 
-<img src="assets/readme/readme-hero.svg" width="100%" alt="MoldEZ: Fungal Growth, Measured. The MoldEZ wordmark beside a Petri dish photo outlined by the dish detector.">
+<p align="center"><b>Fungal Colony Analysis for Petri Dish Photos. Offline, on Your Own Computer.</b></p>
 
-<br>
-
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-button-releases.svg" width="164" height="38" alt="Open releases"></a>
-&nbsp;
-<a href="#see-it-in-action"><img src="assets/readme/readme-button-features.svg" width="164" height="38" alt="See features"></a>
-&nbsp;
-<a href="https://researchbyayan.github.io/MoldEZ/"><img src="assets/readme/readme-button-start.svg" width="164" height="38" alt="Open the website"></a>
-
-<br><br>
-
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-macos.svg" width="200" height="38" alt="Download for macOS"></a>
-&nbsp;
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-windows.svg" width="200" height="38" alt="Download for Windows"></a>
-
-<br>
-
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="https://img.shields.io/github/v/release/researchbyayan/MoldEZ?label=release&color=e8005a" alt="Latest release"></a>
-<img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-e8005a" alt="Platforms: macOS, Windows">
-<img src="https://img.shields.io/badge/offline-100%25-19c37d" alt="Works fully offline">
-<img src="https://img.shields.io/badge/electron-React-47848f?logo=electron&logoColor=white" alt="Electron and React">
-<img src="https://img.shields.io/badge/core-Rust%20%2B%20ONNX-dea584?logo=rust&logoColor=white" alt="Rust core with ONNX Runtime">
-<a href="https://researchbyayan.github.io/MoldEZ/"><img src="https://img.shields.io/badge/website-live-19c37d" alt="Website"></a>
-
-</div>
+<p align="center">
+  <a href="https://github.com/researchbyayan/MoldEZ/releases/latest">Download</a> &nbsp;·&nbsp;
+  <a href="https://researchbyayan.github.io/MoldEZ/">Website</a> &nbsp;·&nbsp;
+  <a href="#see-it-in-action">Features</a> &nbsp;·&nbsp;
+  <a href="docs/ARCHITECTURE.md">Architecture</a>
+</p>
 
 ## Download
 
