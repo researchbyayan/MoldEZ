@@ -1,17 +1,26 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="lib/wordmark-light.png">
-    <img src="lib/wordmark-ink.png" alt="MoldEZ" width="360">
-  </picture>
-</p>
+<p align="center"><img src="website/img/icon-512.png" alt="MoldEZ" width="120"></p>
 
-<p align="center"><b>Fungal Colony Analysis for Petri Dish Photos. Offline, on Your Own Computer.</b></p>
+<h1 align="center">MoldEZ</h1>
+
+<p align="center"><b>Fungal Colony Analysis for Petri Dish Photos.</b></p>
 
 <p align="center">
   <a href="https://github.com/researchbyayan/MoldEZ/releases/latest">Download</a> &nbsp;·&nbsp;
   <a href="https://researchbyayan.github.io/MoldEZ/">Website</a> &nbsp;·&nbsp;
   <a href="#see-it-in-action">Features</a> &nbsp;·&nbsp;
   <a href="docs/ARCHITECTURE.md">Architecture</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="https://img.shields.io/github/v/release/researchbyayan/MoldEZ?label=release&color=0071e3" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-0071e3" alt="Platforms: macOS, Windows">
+  <a href="https://github.com/researchbyayan/MoldEZ/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/researchbyayan/MoldEZ/windows.yml?label=build" alt="Build status"></a>
+  <br>
+  <img src="https://img.shields.io/badge/rust-core-dea584?logo=rust&logoColor=white" alt="Rust core">
+  <img src="https://img.shields.io/badge/onnx-runtime-005ced?logo=onnx&logoColor=white" alt="ONNX Runtime">
+  <img src="https://img.shields.io/badge/electron-31-47848f?logo=electron&logoColor=white" alt="Electron 31">
+  <img src="https://img.shields.io/badge/react-19-149eca?logo=react&logoColor=white" alt="React 19">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Truman%20State-4c1" alt="License: Truman State University"></a>
 </p>
 
 ## Download
