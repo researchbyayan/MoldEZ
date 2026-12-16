@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="assets/readme/readme-hero.svg" width="100%" alt="MoldEZ: Measure fungal growth. A Petri dish photo outlined by the MoldEZ dish detector.">
+<img src="assets/readme/readme-hero.svg" width="100%" alt="MoldEZ: Fungal Growth, Measured. The MoldEZ wordmark beside a Petri dish photo outlined by the dish detector.">
 
 <br>
 
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-button-releases.svg" width="138" height="34" alt="Open releases"></a>
+<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-button-releases.svg" width="164" height="38" alt="Open releases"></a>
 &nbsp;
-<a href="#see-it-in-action"><img src="assets/readme/readme-button-features.svg" width="138" height="34" alt="See features"></a>
+<a href="#see-it-in-action"><img src="assets/readme/readme-button-features.svg" width="164" height="38" alt="See features"></a>
 &nbsp;
-<a href="https://researchbyayan.github.io/MoldEZ/"><img src="assets/readme/readme-button-start.svg" width="138" height="34" alt="Open the website"></a>
+<a href="https://researchbyayan.github.io/MoldEZ/"><img src="assets/readme/readme-button-start.svg" width="164" height="38" alt="Open the website"></a>
 
 <br><br>
 
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-macos.svg" width="184" height="34" alt="Download for macOS"></a>
+<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-macos.svg" width="200" height="38" alt="Download for macOS"></a>
 &nbsp;
-<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-windows.svg" width="184" height="34" alt="Download for Windows"></a>
+<a href="https://github.com/researchbyayan/MoldEZ/releases/latest"><img src="assets/readme/readme-get-windows.svg" width="200" height="38" alt="Download for Windows"></a>
 
 <br>
 
@@ -41,7 +41,7 @@ The Mac builds are not notarized yet: on first launch, right-click MoldEZ in App
 
 Looking for the previous generation? The Mark IV installers are kept in the [MoldEZ 4.0 (Mark IV) release](https://github.com/researchbyayan/MoldEZ/releases/tag/mark-iv-v4.0).
 
-## See it in action
+## See It in Action
 
 <div align="center">
   <a href="website/img/02-review.jpg"><img src="website/img/02-review.jpg" width="100%" alt="MoldEZ reviewing a dish, with the colony outlined and measured."></a>
@@ -57,7 +57,7 @@ Looking for the previous generation? The Mark IV installers are kept in the [Mol
 | **Your corrections** | Paint, erase or move outlines by hand. Edits stay on top of every cleanup change. |
 
 <details>
-<summary>More screenshots</summary>
+<summary>More Screenshots</summary>
 <br>
 
 | | |
@@ -69,7 +69,7 @@ Looking for the previous generation? The Mark IV installers are kept in the [Mol
 
 </details>
 
-### What makes it useful
+### What Makes It Useful
 
 - **Automatic detection.** A dish model fits the plate edge and a colony model outlines every colony.
 - **Real measurements.** Area, diameter, circularity and coverage per colony, in mm or cm, from the plate diameter you set.
@@ -79,7 +79,7 @@ Looking for the previous generation? The Mark IV installers are kept in the [Mol
 - **Live tracking.** Capture and analyse a dish from a camera on a schedule.
 - **Exports.** PDF report, images CSV, colonies CSV, results text, and a PNG or CSV for every chart.
 
-## Build from source
+## Build from Source
 
 Needs Node 20+, Rust (stable) and, on macOS, Xcode command line tools.
 
@@ -93,7 +93,7 @@ Installers: `cd electron && npm run dist:mac` (copy the core for each architectu
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app is put together.
 
-## Repository layout
+## Repository Layout
 
 | Path | What it holds |
 |---|---|
@@ -105,7 +105,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app is put together
 | `assets/brand/` | Logos, banners, mascot and installer art |
 | `legacy/mark-iv/` | Source of MoldEZ Mark IV (Python), kept for reference |
 
-## Credits and license
+## Credits and License
 
 ### Authors
 
