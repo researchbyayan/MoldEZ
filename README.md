@@ -1,4 +1,9 @@
-<p align="center"><img src="website/img/icon-512.png" alt="MoldEZ" width="120"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/mascot-nav-dark.png">
+    <img src="lib/mascot-nav.png" alt="MoldEZ" width="150">
+  </picture>
+</p>
 
 <h1 align="center">MoldEZ</h1>
 
